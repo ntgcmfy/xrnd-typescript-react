@@ -251,6 +251,37 @@ The header (app name, EN / 日本語 toggle, user name, Log-out) is on every scr
 
 The not-found screen (not counted as a screen of its own) is shown for items that are not the user's own or do not exist, with a link to the applicant list.
 
+## Look and feel (made for the recruiter)
+
+The user is a recruiter or hiring manager in Japan. They run several interviews a day, scan many applicants quickly, read long interview notes, weigh up a few candidates side by side, and handle other people's sensitive information. They are not designers or engineers and do not want to learn a tool. The look serves that work; it is not decoration.
+
+Every screen follows this section. Build it with Tailwind in the shared parts of `src/components/ui/`; screens never add their own colours, radii or shadows. Use the `frontend-design` skill when creating or restyling those parts.
+
+**What the recruiter needs, and what that means for the design**
+
+- **Scan fast.** The applicant list is read like a pipeline. Each card shows the name large, the position under it, and the status as a coloured badge at the right edge, so status can be read without reading words. Cards are compact and evenly spaced; dates are always in the same place.
+- **Read long notes comfortably.** Notes use 16px or larger text, line-height about 1.7, a readable line length, and a calm white box. The evidence highlight is a soft yellow that never hurts the reading.
+- **Decide, not decorate.** On the evaluation sheet and the comparison table, the scores, recommendation and summary are the visual focus. Scores are shown as a clear number (1–5) with a small filled bar or dots; recommendation is a badge: advance (green), hold (amber), reject (rose/grey, not alarming red, since red means error or delete).
+- **Compare easily.** The comparison table has a sticky first column of labels, equal-width columns, scores aligned, and the highest and lowest score of a row quietly marked. Headers are clickable and look clickable.
+- **Trust and care.** This is hiring data about real people. The look is professional and quiet, never playful: no mascots, no emoji, no jokes in the copy. The "Do not enter real personal information." note is a visible but calm info box (blue-grey tint with an info icon), not a warning.
+- **The AI is a helper, not the boss.** The AI draft area has a light purple tint, a small "Draft" badge and the line "This is only a draft. The final decision is yours." always visible next to the recommendation. The AI button is the only purple button. A draft must never look like a saved, final result.
+- **Work between meetings, on a phone too.** One column at 360px, buttons and inputs at least 44px, the main action (New applicant, Save, AI draft) always easy to reach and always in the same place.
+- **Low stress, few surprises.** Delete is the only red button and always asks first. Errors are red and short, under the field. Loading ("Creating the draft…") shows a calm spinner; the page never jumps.
+
+**Visual rules**
+
+- **Feeling:** clean, calm, professional and warm, like a well-kept hiring folder. Rounded corners, soft shadows, generous spacing. No dark mode, neon, gradient text or glass blur.
+- **Font:** a Japanese-capable sans loaded with `next/font` (Noto Sans JP, or Zen Kaku Gothic New for headings). Prefer clear and neutral over cute. Body and inputs 16px or larger.
+- **Colours (set once as Tailwind theme tokens):** soft warm-grey page background, white cards, slate text, never pure black. One main accent: deep teal-blue (primary buttons, links, focus ring). Purple only for the AI feature. Red only for errors and delete. Status badges use one tinted colour each, with text that also names the status (never colour alone).
+- **Shape:** cards and inputs `rounded-xl`, buttons one radius for all; soft shadow on cards, slightly stronger on hover for clickable cards.
+- **Badges:** small rounded badges with a tinted background for status, Evaluated / Not evaluated, recommendation and "Not in the notes". One badge part, used everywhere.
+- **Empty states:** a simple line icon above the message and the main action button (for example "No applicants yet. Create the first one." with the New applicant button).
+- **Icons:** a few small inline SVG components in `src/components/ui/` (info, empty state, spinner), drawn in one consistent line style. No icon package, no emoji as icons.
+- **Spacing:** one scale (multiples of 4px); one column at most `max-w-3xl` (the comparison table scrolls sideways); the same page padding on every screen.
+- **Motion:** only short colour and shadow transitions on hover and focus; nothing that moves the layout; respect `prefers-reduced-motion`.
+- **Accessibility:** text contrast at least 4.5:1, a visible focus ring on every control, tap targets at least 44px.
+- **Consistency rule:** the same thing looks the same on every screen (all primary buttons, cards, badges, error texts, headings). When a look is needed twice, add or extend a shared part instead of copying classes.
+
 ## Coverage check
 
 - Register applicants, record interviews, AI draft, edit and save, side-by-side comparison, per-user data: each is covered by the APIs and screens above.
