@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { InterviewForm } from "@/components/applicants/interview-form";
 import { PersonalInfoNote } from "@/components/applicants/personal-info-note";
 import { Card } from "@/components/ui/card";
+import { Narrow } from "@/components/ui/narrow";
 import { PageHeader } from "@/components/ui/page-header";
 import { getApplicantWithInterviews, parseId } from "@/lib/applicants";
 import { todayInJapan } from "@/lib/format";
@@ -18,10 +19,12 @@ export default async function NewInterviewPage({
   return (
     <>
       <PageHeader title="New interview" description={result.applicant.name} />
-      <Card>
-        <PersonalInfoNote />
-        <InterviewForm applicantId={result.applicant.id} defaultDate={todayInJapan()} />
-      </Card>
+      <Narrow>
+        <Card>
+          <PersonalInfoNote />
+          <InterviewForm applicantId={result.applicant.id} defaultDate={todayInJapan()} />
+        </Card>
+      </Narrow>
     </>
   );
 }

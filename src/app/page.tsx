@@ -30,7 +30,7 @@ export default async function Home() {
           </LinkButton>
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 md:grid-cols-2 lg:gap-4">
           {applicants.map((a) => (
             <li key={a.id}>
               <CardLink href={`/applicants/${a.id}`} className="flex items-center gap-3">

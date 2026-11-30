@@ -31,7 +31,7 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
 
       <section className="mt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-ink">Interviews</h2>
+          <h2 className="text-xl font-bold text-ink lg:text-2xl">Interviews</h2>
           <LinkButton href={`/applicants/${applicant.id}/interviews/new`} variant="primary">
             New interview
           </LinkButton>
@@ -39,7 +39,7 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
         {interviews.length === 0 ? (
           <EmptyState message="No interviews yet." />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 md:grid-cols-2 lg:gap-4">
             {interviews.map((i) => (
               <li key={i.id}>
                 <CardLink
