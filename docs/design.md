@@ -125,7 +125,7 @@ Relations: Evaluation belongs to Interview (cascade delete). The AI draft itself
 
 All APIs require login (401 when not logged in) except sign-up and log-in. Items that are not the user's own, or do not exist, return 404 (never 403). Validation errors return 400 with field errors.
 
-Email format rule (used by sign-up and log-in): text, one "@", then a domain with a dot, no spaces (for example `name@example.com`). The server checks it again even though the screen checks it first. A bad email returns 400 with the field error "Enter a valid email address." on the `email` field. Sign-up also returns 400 for a password under 8 characters ("Password must be at least 8 characters." on `password`) and an empty name (on `name`).
+Email format rule (used by sign-up and log-in): text, one "@", then a domain with a dot, no spaces (for example `name@example.com`). The server check is Better Auth's own validation (no second validator is written); the screens check first for quick feedback and turn the error that Better Auth returns (400 or 422) into the fixed messages below, under the matching field. A bad email returns 400 with the field error "Enter a valid email address." on the `email` field. Sign-up also returns 400 for a password under 8 characters ("Password must be at least 8 characters." on `password`) and an empty name (on `name`).
 
 | Method | Path | Login | What it does | Request | Response |
 | ------ | ---- | ----- | ------------ | ------- | -------- |
@@ -147,7 +147,7 @@ Email format rule (used by sign-up and log-in): text, one "@", then a domain wit
 | DELETE | /api/interviews/[id]/evaluation | yes | Delete the sheet only | — | 204 |
 | POST | /api/interviews/[id]/evaluation/draft | yes | **AI feature.** Makes a draft from the saved notes, the applicant's position and the chosen language. Nothing is saved. Quotes that are not found word for word in the notes are reported as "not in the notes" in checkResults. Empty notes: 400. Timeout (60 s): 504. Other failures: 502, one fixed message | { language: "ja" \| "en" } | { scores, comments, strengths, concerns, recommendation, summary, evidence, checkResults } |
 
-The draft API calls the external OpenAI API from the server (the browser never calls OpenAI, and the API key is only in a server environment variable). It sends the notes, the position, the 4 criteria and the output language, and asks for structured output with the fields of the sheet. After the answer, the server checks it: scores 1–5, comments up to 80 characters, summary up to 120, recommendation one of advance / hold / reject, and each evidence quote found word for word in the notes. An answer that breaks these rules is treated as a failure (502). OpenAI is the only external service in the app; nothing from OpenAI is saved except what the user later saves on the sheet.
+The draft API calls the external OpenAI API from the server (the browser never calls OpenAI, and the API key is only in a server environment variable). It sends the notes, the position, the 4 criteria and the output language, and asks for structured output with the fields of the sheet. After the answer, the server checks it: scores 1–5, comments up to 80 characters, summary up to 120, recommendation one of advance / hold / reject. An answer that breaks these rules is treated as a failure (502). Evidence quotes are checked separately: a quote not found word for word in the notes is removed and reported in checkResults (see "What the server does after the answer"), not a failure. OpenAI is the only external service in the app; nothing from OpenAI is saved except what the user later saves on the sheet.
 
 Note: the draft API reads the notes saved in the database. The screen therefore sends the notes saved for that interview, which are read-only on the sheet screen.
 
@@ -186,9 +186,9 @@ Evaluate the applicant on these 4 criteria, always in this order:
 4. motivation
 
 For each criterion give:
-- score: an integer from 1 (very weak) to 5 (very strong), based only on what is in the notes. Use the same standard for every interviewer.
-- comment: one line, at most 80 characters, explaining the score.
-- evidence: 1 to 3 quotes copied word for word from the notes (same characters, no rewording, no summarizing, no merging of separate parts). Each quote is a short piece of one sentence.
+- score: an integer from 1 (very weak) to 5 (very strong), based only on what is in the notes. Use the same standard for every interviewer. If the notes give no basis for this criterion, use null instead of guessing.
+- comment: one line, at most 80 characters, explaining the score. If the score is null, say that the notes do not cover this criterion.
+- evidence: 0 to 3 quotes (none when the score is null) copied word for word from the notes (same characters, no rewording, no summarizing, no merging of separate parts). Each quote is a short piece of one sentence.
 
 Also give:
 - strengths: up to 5 short items.
@@ -219,9 +219,9 @@ Notes:
 | Field | Type | Rule |
 | ----- | ---- | ---- |
 | criteria | list of 4 | Order: communication, skills, problemSolving, motivation |
-| criteria[].score | integer | 1–5 |
+| criteria[].score | integer or null | 1–5, or null when the notes do not cover the criterion |
 | criteria[].comment | text | Up to 80 characters |
-| criteria[].evidence | list of text | 1–3 quotes |
+| criteria[].evidence | list of text | 0–3 quotes (none when score is null) |
 | strengths | list of text | Up to 5 |
 | concerns | list of text | Up to 5 |
 | recommendation | text | advance / hold / reject |
@@ -230,7 +230,7 @@ Notes:
 
 ### What the server does after the answer
 
-- Checks the rules above; a broken rule (not 4 criteria, score out of range, too long, bad recommendation) is a failure (502).
+- Checks the rules above; a broken rule (not 4 criteria, score neither 1–5 nor null, too long, bad recommendation) is a failure (502). A null score is allowed; on the screen it is an empty score select that the recruiter fills by hand (saving still needs all 4 scores).
 - Looks for each evidence quote word for word in the notes. A quote not found is removed from the evidence and a "not_in_notes" item (pointing at that quote) is added to the check results.
 - Joins strengths and concerns with line breaks for the form; returns the sheet. Nothing is saved.
 - The only fixed Japanese or English error text is shown on failure; the real error is only logged.
@@ -243,7 +243,7 @@ The header (app name, EN / 日本語 toggle, user name, Log-out) is on every scr
 | ------ | ---- | --------------- | ------------ |
 | Log-in | /login | Email, password, Log in button, link to Sign-up, email format error under the email field (checked on leaving the field and on pressing Log in; nothing is sent if wrong), wrong email or password error above the button | POST /api/auth/sign-in/email, GET /api/me (already logged in: go to list) |
 | Sign-up | /signup | Name, email, password, Sign up button, link to Log-in, errors under the fields (email format, password under 8 characters, empty name; checked on leaving a field and on pressing Sign up; nothing is sent if wrong), email-already-used error | POST /api/auth/sign-up/email |
-| Applicant list | / | Personal-information note, search bar (300 ms debounce), New applicant button, applicant cards (name, position, status), Previous / Next, empty messages | GET /api/applicants, GET /api/me, POST /api/auth/sign-out (header Log-out) |
+| Applicant list | / | Personal-information note, search bar (300 ms debounce), New applicant button, applicant cards (name, position, status), First / Previous / Next / Last and page numbers (current, next, …, n-1, n), empty messages | GET /api/applicants, GET /api/me, POST /api/auth/sign-out (header Log-out) |
 | Applicant create/edit | /applicants/new, /applicants/[id]/edit | Note, name, position, status select, Save, Cancel, Delete with Yes / No (edit only) | POST /api/applicants, GET / PATCH / DELETE /api/applicants/[id] |
 | Applicant detail | /applicants/[id] | Position and status, Edit, Back to list, interview cards (date, interviewer, Evaluated / Not evaluated, Edit notes link), New interview button, comparison table or its hint | GET /api/applicants/[id] |
 | Interview create/edit | /applicants/[id]/interviews/new, /interviews/[id]/edit | Applicant name, note, date picker, interviewer, notes with counter, Save, Cancel, Delete with Yes / No (edit only) | GET /api/applicants/[id], POST /api/applicants/[id]/interviews, GET / PATCH / DELETE /api/interviews/[id] |

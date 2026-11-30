@@ -51,7 +51,7 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
 - Title: Applicants.
 - Top, in this order: the note "Do not enter real personal information." (always visible); a search bar (placeholder "Search by name"); a "New applicant" button (goes to screen 4 in create mode).
 - List: one card per applicant, newest created first, 20 per page. Each card shows name, position and status. Clicking the card opens the applicant detail (screen 5).
-- Below the list: "Previous" and "Next" buttons, shown only when there is more than one page. "Previous" is disabled on the first page and "Next" on the last.
+- Below the list, shown only when there is more than one page: "First" and "Last" buttons (go to the first / last page), "Previous" and "Next" buttons, and page number buttons to jump straight to a page. With n pages, the numbers start at the current page, then the next page, then "…", then n-1 and n. On page 1 this is `1 2 … n-1 n`; on page 2 it is `2 3 … n-1 n`. Numbers before the current page are not shown (use First or Previous), and "…" is left out when no page is skipped. The current number is marked and not clickable. "First" and "Previous" are disabled on the first page; "Next" and "Last" are disabled on the last page.
 - Search: matches applicants whose name contains the typed text; partial match; upper and lower case are the same; leading and trailing spaces are ignored. The list updates while typing, 300 ms after the last key. A search starts again at page 1. The search never shows other users' applicants.
 - When the user has no applicants: the message "No applicants yet. Create the first one." When the search finds nothing: "No applicants match."
 - The search text stays in the search bar until the user clears it or leaves the screen.
@@ -113,7 +113,7 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
 - The AI draft fills the sheet fields, the evidence and the check results on the screen, but nothing is saved until the user presses "Save". If the form already has content, the user is asked "Replace the current content with a new draft?" (Yes / No) before the AI is called.
 - The AI draft is written in the language selected when the button is pressed. Notes can be in either language.
 - When the AI fails or times out, the screen shows one fixed error message, the form keeps what the user had, and nothing is saved.
-- For each criterion the AI gives 1 to 3 evidence quotes copied word for word from the notes. A quote that cannot be found in the notes is not highlighted and is reported as "Not in the notes" in the check results.
+- For each criterion the AI gives 0 to 3 evidence quotes copied word for word from the notes (none, and an empty score, when the notes do not cover the criterion). A quote that cannot be found in the notes is not highlighted and is reported as "Not in the notes" in the check results.
 - The evidence quotes are saved with the sheet. If the user edits the notes afterwards, quotes that no longer match are not highlighted.
 - The user can change scores and text after the AI draft; the check results stay as the AI returned them until the next AI draft.
 
@@ -160,7 +160,7 @@ Seemed a bit nervous at the start.
 
 One evaluation sheet:
 
-- For each of the 4 criteria: a score (1–5), a one-line comment (up to 80 characters), and 1 to 3 evidence quotes copied word for word from the notes (used only for the highlight).
+- For each of the 4 criteria: a score (1–5, or empty when the notes do not cover the criterion), a one-line comment (up to 80 characters), and 0 to 3 evidence quotes copied word for word from the notes (used only for the highlight).
 - Strengths (list) and concerns (list).
 - A draft recommendation: advance, hold or reject.
 - A one-line summary (up to 120 characters).
@@ -188,8 +188,9 @@ Check results:
 
 ### How to check the output
 
-- The summary only have the information in the input text
-- All 4 criteria are present, and every score is between 1 and 5.
+- The summary, every comment, the strengths and the concerns only have information from the notes (nothing invented).
+- All text fields are written in the selected language (quotes stay in the notes' language).
+- All 4 criteria are present, and every score is between 1 and 5, or empty (with no quotes) when the notes do not cover that criterion.
 - Each comment is at most 80 characters and the summary is at most 120.
 - Every evidence quote can be found word for word in the notes.
 - The recommendation is one of advance, hold or reject.
