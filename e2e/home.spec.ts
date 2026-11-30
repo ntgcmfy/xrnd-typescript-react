@@ -13,7 +13,8 @@ test("登録すると、トップページに名前が出て、ログアウト�
   await page.getByLabel("パスワード（8文字以上）").fill("password-1234");
   await page.getByRole("button", { name: "登録する" }).click();
 
-  await expect(page.getByText("E2E テスト さんがログインしています。")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Applicants" })).toBeVisible();
+  await expect(page.getByText("Do not enter real personal information.")).toBeVisible();
 
   await page.getByRole("button", { name: "ログアウト" }).click();
   await expect(page).toHaveURL(/\/login$/);

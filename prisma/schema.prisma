@@ -21,6 +21,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  applicants    Applicant[]
 
   @@unique([email])
   @@map("user")
@@ -72,4 +73,33 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Applicant {
+  id         Int         @id @default(autoincrement())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  position   String
+  status     String      @default("inProgress")
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  interviews Interview[]
+
+  @@index([userId, createdAt])
+  @@map("applicant")
+}
+
+model Interview {
+  id            Int       @id @default(autoincrement())
+  applicantId   Int
+  applicant     Applicant @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  interviewDate DateTime  @db.Date
+  interviewer   String
+  notes         String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([applicantId, interviewDate])
+  @@map("interview")
 }
