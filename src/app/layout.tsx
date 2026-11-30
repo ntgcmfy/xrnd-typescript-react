@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             {user && (
               <div className="flex shrink-0 items-center gap-2 text-sm text-slate-600">
-                <span className="hidden sm:inline">{user.name} さん</span>
+                <span className="hidden sm:inline">Hello, {user.name}</span>
                 <LogoutButton />
               </div>
             )}

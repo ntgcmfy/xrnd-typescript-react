@@ -31,8 +31,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     if (error) {
       setError(
         mode === "signup"
-          ? "登録できませんでした。入力を確かめてください。"
-          : "メールアドレスかパスワードが違います。",
+          ? "Could not sign up. Check your input."
+          : "The email or password is wrong.",
       );
       return;
     }
@@ -43,14 +43,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       {mode === "signup" && (
-        <Field label="名前" htmlFor="name">
+        <Field label="Name" htmlFor="name">
           <input id="name" name="name" required className={inputClass} />
         </Field>
       )}
-      <Field label="メールアドレス" htmlFor="email">
+      <Field label="Email" htmlFor="email">
         <input id="email" name="email" type="email" required className={inputClass} />
       </Field>
-      <Field label="パスワード（8文字以上）" htmlFor="password">
+      <Field label="Password (at least 8 characters)" htmlFor="password">
         <input
           id="password"
           name="password"
@@ -62,21 +62,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       </Field>
       {error && <ErrorText>{error}</ErrorText>}
       <Button type="submit" variant="primary" disabled={pending} className="mt-2 w-full">
-        {mode === "signup" ? "登録する" : "ログインする"}
+        {mode === "signup" ? "Sign up" : "Log in"}
       </Button>
       {mode === "signup" ? (
         <Link
           href="/login"
           className="inline-flex min-h-11 items-center justify-center text-sm text-primary hover:underline"
         >
-          登録済みの人は、ログインへ
+          I already have an account
         </Link>
       ) : (
         <Link
           href="/signup"
           className="inline-flex min-h-11 items-center justify-center text-sm text-primary hover:underline"
         >
-          はじめての人は、登録へ
+          Create an account
         </Link>
       )}
     </form>

@@ -1,21 +1,21 @@
 import { expect, test } from "@playwright/test";
 
-// 発表で見せる操作を通すテスト。今は「登録 → トップページ → ログアウト」まで
-test("登録すると、トップページに名前が出て、ログアウトできる", async ({ page }) => {
+// The one flow shown in the presentation: sign up -> applicant list -> log out
+test("signing up shows the applicant list, and the user can log out", async ({ page }) => {
   const email = `e2e-${Date.now()}@example.com`;
 
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
 
-  await page.getByRole("link", { name: "はじめての人は、登録へ" }).click();
-  await page.getByLabel("名前").fill("E2E テスト");
-  await page.getByLabel("メールアドレス").fill(email);
-  await page.getByLabel("パスワード（8文字以上）").fill("password-1234");
-  await page.getByRole("button", { name: "登録する" }).click();
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await page.getByLabel("Name").fill("E2E Test");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password (at least 8 characters)").fill("password-1234");
+  await page.getByRole("button", { name: "Sign up" }).click();
 
   await expect(page.getByRole("heading", { name: "Applicants" })).toBeVisible();
   await expect(page.getByText("Do not enter real personal information.")).toBeVisible();
 
-  await page.getByRole("button", { name: "ログアウト" }).click();
+  await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });

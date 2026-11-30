@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 export default function LoginPage() {
   return (
     <div className="mx-auto w-full max-w-sm">
-      <PageHeader title="ログイン" />
+      <PageHeader title="Log in" />
       <Card>
         <AuthForm mode="login" />
       </Card>

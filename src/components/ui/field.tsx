@@ -27,7 +27,7 @@ export function Field({
         {label}
         {required && (
           <span aria-hidden className="ml-1.5 text-xs font-medium text-danger">
-            必須
+            Required
           </span>
         )}
       </label>

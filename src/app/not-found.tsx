@@ -12,9 +12,11 @@ export default function NotFound() {
         <span className="text-slate-400">
           <SearchIcon />
         </span>
-        <p className="text-base text-slate-600">消されたか、ほかの人のものか、URL が違います。</p>
+        <p className="text-base text-slate-600">
+          It was deleted, belongs to someone else, or the URL is wrong.
+        </p>
         <LinkButton href="/" className="mt-1">
-          トップページへ
+          Go to the applicant list
         </LinkButton>
       </Card>
     </>
