@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 
-// 入力欄の見た目。高さは44px以上。<input className={inputClass} /> のように使う
+// Input look: at least 44px high, 16px text. Use as <input className={inputClass} />
 export const inputClass =
-  "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 aria-invalid:border-danger aria-invalid:ring-danger/20";
+  "min-h-11 w-full rounded-control border border-slate-300 bg-white px-3 py-2 text-base text-ink shadow-sm placeholder:text-slate-400 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-invalid:border-danger aria-invalid:ring-danger/20";
 
-// ラベル・入力欄・説明・エラーを縦に並べる。htmlFor と入力欄の id を同じにする
-// エラーがある入力欄には aria-invalid と aria-describedby={`${id}-error`} を付ける（エラーの文が読み上げられる）
-// 例: <input id="title" aria-invalid={!!error} aria-describedby={error ? "title-error" : undefined} />
+// Label, input, hint and error stacked. htmlFor must equal the input's id.
+// With an error, give the input aria-invalid and aria-describedby={`${id}-error`}.
 export function Field({
   label,
   htmlFor,

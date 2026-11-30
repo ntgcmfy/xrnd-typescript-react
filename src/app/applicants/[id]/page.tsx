@@ -1,12 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StatusBadge } from "@/components/applicants/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardLink } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { getApplicantWithInterviews, parseId } from "@/lib/applicants";
 import { formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
-import { STATUS_LABELS, type ApplicantStatus } from "@/lib/validation/applicant";
 
 export default async function ApplicantDetailPage({ params }: PageProps<"/applicants/[id]">) {
   const user = await requireUser();
@@ -19,40 +20,40 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
     <>
       <PageHeader title={applicant.name} />
       <Card>
-        <p className="text-sm text-slate-700">Position: {applicant.position}</p>
-        <p className="mt-1 text-sm text-slate-700">
-          Status: {STATUS_LABELS[applicant.status as ApplicantStatus] ?? applicant.status}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-base text-slate-700">Position: {applicant.position}</p>
+          <StatusBadge status={applicant.status} />
+        </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <LinkButton href="/">Back to list</LinkButton>
         </div>
       </Card>
 
-      <section className="mt-8">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-slate-900">Interviews</h2>
+      <section className="mt-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-ink">Interviews</h2>
           <LinkButton href={`/applicants/${applicant.id}/interviews/new`} variant="primary">
             New interview
           </LinkButton>
         </div>
         {interviews.length === 0 ? (
-          <Card>
-            <p className="text-sm text-slate-600">No interviews yet.</p>
-          </Card>
+          <EmptyState message="No interviews yet." />
         ) : (
           <ul className="flex flex-col gap-3">
             {interviews.map((i) => (
               <li key={i.id}>
-                <Link
+                <CardLink
                   href={`/interviews/${i.id}/evaluation`}
-                  className="block rounded-card border border-slate-200 bg-white p-4 shadow-card hover:bg-slate-50"
+                  className="flex items-center gap-3"
                 >
-                  <p className="font-semibold text-slate-900">{formatDate(i.interviewDate)}</p>
-                  <p className="text-sm text-slate-600">{i.interviewer}</p>
-                  <p className="mt-1 text-xs font-medium text-slate-500">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-semibold text-ink">{formatDate(i.interviewDate)}</p>
+                    <p className="truncate text-sm text-slate-600">{i.interviewer}</p>
+                  </div>
+                  <Badge tone={i.hasEvaluation ? "green" : "slate"}>
                     {i.hasEvaluation ? "Evaluated" : "Not evaluated"}
-                  </p>
-                </Link>
+                  </Badge>
+                </CardLink>
               </li>
             ))}
           </ul>

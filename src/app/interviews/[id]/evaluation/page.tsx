@@ -18,10 +18,9 @@ export default async function EvaluationPage({ params }: PageProps<"/interviews/
     <>
       <PageHeader title="Evaluation sheet" />
       <Card>
-        <p className="text-sm text-slate-700">
-          {applicant.name} / {applicant.position}
-        </p>
-        <p className="mt-1 text-sm text-slate-700">
+        <p className="text-lg font-semibold text-ink">{applicant.name}</p>
+        <p className="text-base text-slate-700">{applicant.position}</p>
+        <p className="mt-2 text-base text-slate-700">
           {formatDate(interview.interviewDate)} / {interview.interviewer}
         </p>
         <LinkButton href={`/applicants/${applicant.id}`} className="mt-4">
