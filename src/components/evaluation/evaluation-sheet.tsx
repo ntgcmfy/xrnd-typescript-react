@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
+import { AutoTextarea } from "@/components/ui/auto-textarea";
 import { Card } from "@/components/ui/card";
 import { ErrorText } from "@/components/ui/error-text";
 import { Field, inputClass } from "@/components/ui/field";
-import { SpinnerIcon } from "@/components/ui/icons";
+import { EyeIcon, SpinnerIcon } from "@/components/ui/icons";
 import { highlightSegments, findableQuotes } from "@/lib/highlight";
 import {
   CHECK_KIND_LABELS,
@@ -27,9 +28,8 @@ const EMPTY_NOTES_ERROR = "The notes are empty. Add notes before creating a draf
 const emptyRecord = <T,>(value: T) =>
   Object.fromEntries(CRITERIA.map((c) => [c, value])) as Record<Criterion, T>;
 
-const kindTone: Record<CheckKind, "amber" | "rose" | "slate"> = {
+const kindTone: Record<CheckKind, "amber" | "slate"> = {
   personality: "amber",
-  notInNotes: "rose",
   scoreContradiction: "slate",
 };
 
@@ -47,6 +47,7 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
   const [hasDraft, setHasDraft] = useState(false);
 
   const [active, setActive] = useState<Criterion | null>(null);
+  const [activeCheck, setActiveCheck] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,16 +59,19 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
     CRITERIA.some((c) => scores[c] !== "" || comments[c].trim() !== "") ||
     [strengths, concerns, recommendation, summary].some((v) => v.trim() !== "");
 
-  const segments = active ? highlightSegments(notes, evidence[active]) : null;
+  const checkSentence = activeCheck !== null ? checkResults[activeCheck]?.sentence : undefined;
+  const quotes = active ? evidence[active] : checkSentence ? [checkSentence] : null;
+  const segments = quotes ? highlightSegments(notes, quotes) : null;
+  const markClass = active ? "bg-yellow-200" : "bg-orange-200";
 
   // Center the first quote in the notes box. Only the box scrolls, never the page.
   useEffect(() => {
     const box = boxRef.current;
     const mark = firstMarkRef.current;
-    if (!active || !box || !mark) return;
+    if ((!active && activeCheck === null) || !box || !mark) return;
     const top = mark.offsetTop - box.clientHeight / 2 + mark.offsetHeight / 2;
     box.scrollTo({ top: Math.max(0, top) });
-  }, [active, evidence]);
+  }, [active, activeCheck, evidence]);
 
   async function createDraft() {
     setAsking(false);
@@ -104,6 +108,7 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
       setCheckResults(draft.checkResults);
       setHasDraft(true);
       setActive(null);
+      setActiveCheck(null);
     } catch {
       setError(DRAFT_ERROR);
     } finally {
@@ -126,7 +131,7 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
 
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-      <Card>
+      <Card className="lg:sticky lg:top-4">
         <h2 className="mb-3 text-xl font-bold text-ink">Interview notes</h2>
         <div
           ref={boxRef}
@@ -134,7 +139,7 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
           role="region"
           aria-label="Interview notes"
           data-testid="notes-box"
-          className="relative h-80 overflow-y-auto whitespace-pre-wrap break-words rounded-control border border-slate-200 bg-white p-4 text-base leading-[1.7] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[32rem]"
+          className="relative h-80 overflow-y-auto whitespace-pre-wrap break-words rounded-control border border-slate-200 bg-white p-4 text-base leading-[1.7] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[calc(100vh-10rem)]"
         >
           {segments
             ? segments.map((segment, index) => {
@@ -144,7 +149,7 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
                   <mark
                     key={index}
                     ref={isFirst ? firstMarkRef : undefined}
-                    className="rounded-sm bg-yellow-200 text-ink"
+                    className={`rounded-sm ${markClass} text-ink`}
                   >
                     {segment.text}
                   </mark>
@@ -190,103 +195,122 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
           {error && <ErrorText>{error}</ErrorText>}
         </section>
 
-        {CRITERIA.map((c) => {
-          const findable = findableQuotes(notes, evidence[c]);
-          const isActive = active === c;
-          return (
-            <Card key={c} className="flex flex-col gap-3" aria-labelledby={`${c}-title`}>
-              <h3 id={`${c}-title`} className="text-lg font-bold text-ink">
-                {CRITERION_LABELS[c]}
-              </h3>
-              <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
-                <Field label="Score" htmlFor={`${c}-score`}>
-                  <select
-                    id={`${c}-score`}
-                    value={scores[c]}
-                    onChange={(e) => setScores({ ...scores, [c]: e.target.value })}
-                    className={inputClass}
+        <Card className="flex flex-col divide-y divide-slate-200 !p-0">
+          <h2 className="px-5 pb-3 pt-5 text-xl font-bold text-ink sm:px-6 sm:pt-6">Evaluation</h2>
+          {CRITERIA.map((c) => {
+            const findable = findableQuotes(notes, evidence[c]);
+            const isActive = active === c;
+            return (
+              <div
+                key={c}
+                role="group"
+                aria-labelledby={`${c}-title`}
+                className={`flex flex-col gap-3 border-l-4 px-5 py-4 sm:px-6 ${isActive ? "border-l-yellow-400 bg-yellow-50/60" : "border-l-transparent"}`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h3 id={`${c}-title`} className="text-lg font-bold text-ink">
+                    {CRITERION_LABELS[c]}
+                  </h3>
+                  {scores[c] !== "" && (
+                    <Badge
+                      tone={
+                        Number(scores[c]) >= 4 ? "green" : Number(scores[c]) <= 2 ? "rose" : "amber"
+                      }
+                    >
+                      {scores[c]} / 5
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
+                  <Field label="Score" htmlFor={`${c}-score`}>
+                    <select
+                      id={`${c}-score`}
+                      value={scores[c]}
+                      onChange={(e) => setScores({ ...scores, [c]: e.target.value })}
+                      className={inputClass}
+                    >
+                      <option value=""></option>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Comment" htmlFor={`${c}-comment`}>
+                    <AutoTextarea
+                      id={`${c}-comment`}
+                      value={comments[c]}
+                      maxLength={COMMENT_MAX}
+                      onChange={(e) => setComments({ ...comments, [c]: e.target.value })}
+                    />
+                  </Field>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    disabled={findable.length === 0}
+                    aria-pressed={isActive}
+                    aria-label={`${isActive ? "Hide" : "Show"} evidence: ${CRITERION_LABELS[c]}`}
+                    onClick={() => {
+                      setActiveCheck(null);
+                      setActive(isActive ? null : c);
+                    }}
                   >
-                    <option value=""></option>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Comment" htmlFor={`${c}-comment`}>
-                  <input
-                    id={`${c}-comment`}
-                    value={comments[c]}
-                    maxLength={COMMENT_MAX}
-                    onChange={(e) => setComments({ ...comments, [c]: e.target.value })}
-                    className={inputClass}
-                  />
-                </Field>
+                    {isActive ? "Hide evidence" : "Show evidence"}
+                  </Button>
+                  {findable.length === 0 && (
+                    <span className="text-sm text-slate-600">No evidence found</span>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  disabled={findable.length === 0}
-                  aria-pressed={isActive}
-                  aria-label={`${isActive ? "Hide" : "Show"} evidence: ${CRITERION_LABELS[c]}`}
-                  onClick={() => setActive(isActive ? null : c)}
-                >
-                  {isActive ? "Hide evidence" : "Show evidence"}
-                </Button>
-                {findable.length === 0 && (
-                  <span className="text-sm text-slate-600">No evidence found</span>
-                )}
-              </div>
-            </Card>
-          );
-        })}
+            );
+          })}
 
-        <Card className="flex flex-col gap-4">
-          <Field label="Strengths" htmlFor="strengths" hint="One per line, up to 5 lines.">
-            <textarea
-              id="strengths"
-              rows={4}
-              value={strengths}
-              onChange={(e) => setStrengths(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Concerns" htmlFor="concerns" hint="One per line, up to 5 lines.">
-            <textarea
-              id="concerns"
-              rows={4}
-              value={concerns}
-              onChange={(e) => setConcerns(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Recommendation (draft)" htmlFor="recommendation">
-            <select
-              id="recommendation"
-              value={recommendation}
-              onChange={(e) => setRecommendation(e.target.value)}
-              className={inputClass}
-            >
-              <option value=""></option>
-              {RECOMMENDATIONS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <p className="rounded-control bg-ai-soft px-3 py-2 text-sm font-medium text-ai">
-            This is only a draft. The final decision is yours.
-          </p>
-          <Field label="Summary" htmlFor="summary">
-            <input
-              id="summary"
-              value={summary}
-              maxLength={SUMMARY_MAX}
-              onChange={(e) => setSummary(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
+          <div className="flex flex-col gap-4 px-5 py-5 sm:px-6 sm:pb-6">
+            <h3 className="text-lg font-bold text-ink">Overall</h3>
+            <Field label="Strengths" htmlFor="strengths" hint="One per line, up to 5 lines.">
+              <AutoTextarea
+                id="strengths"
+                value={strengths}
+                onChange={(e) => setStrengths(e.target.value)}
+                className="min-h-24"
+              />
+            </Field>
+            <Field label="Concerns" htmlFor="concerns" hint="One per line, up to 5 lines.">
+              <AutoTextarea
+                id="concerns"
+                value={concerns}
+                onChange={(e) => setConcerns(e.target.value)}
+                className="min-h-24"
+              />
+            </Field>
+            <Field label="Recommendation (draft)" htmlFor="recommendation">
+              <select
+                id="recommendation"
+                value={recommendation}
+                onChange={(e) => setRecommendation(e.target.value)}
+                className={inputClass}
+              >
+                <option value=""></option>
+                {RECOMMENDATIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <p className="rounded-control bg-ai-soft px-3 py-2 text-sm font-medium text-ai">
+              This is only a draft. The final decision is yours.
+            </p>
+            <Field label="Summary" htmlFor="summary">
+              <AutoTextarea
+                id="summary"
+                value={summary}
+                maxLength={SUMMARY_MAX}
+                onChange={(e) => setSummary(e.target.value)}
+              />
+            </Field>
+          </div>
         </Card>
 
         <Card>
@@ -304,6 +328,31 @@ export function EvaluationSheet({ interviewId, notes }: { interviewId: number; n
                   </div>
                   <p className="text-base text-ink">{item.sentence}</p>
                   <p className="text-sm text-slate-600">{item.reason}</p>
+                  {findableQuotes(notes, [item.sentence]).length > 0 ? (
+                    <div>
+                      <button
+                        type="button"
+                        aria-pressed={activeCheck === index}
+                        onClick={() => {
+                          setActive(null);
+                          setActiveCheck(activeCheck === index ? null : index);
+                        }}
+                        className={buttonClass(
+                          "ghost",
+                          `mt-1 rounded-full border px-4 text-sm ${
+                            activeCheck === index
+                              ? "border-orange-300 bg-orange-50 text-orange-900"
+                              : "border-slate-300 text-slate-700"
+                          }`,
+                        )}
+                      >
+                        <EyeIcon className="size-4" />
+                        {activeCheck === index ? "Hide in notes" : "Show in notes"}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-500">Not found in the notes</p>
+                  )}
                 </li>
               ))}
             </ul>
