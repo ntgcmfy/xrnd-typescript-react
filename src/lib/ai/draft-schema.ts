@@ -1,7 +1,15 @@
 import { z } from "zod";
 
 // Shape asked from OpenAI (Structured Outputs, strict). Limits are checked afterwards by verifyDraft.
+// "checks" comes first on purpose: the model scans the notes for impressions before it scores.
 export const aiDraftSchema = z.object({
+  checks: z.array(
+    z.object({
+      kind: z.enum(["personality", "score_contradiction"]),
+      sentence: z.string(),
+      reason: z.string(),
+    }),
+  ),
   criteria: z.array(
     z.object({
       score: z.number().int().nullable(),
@@ -9,17 +17,10 @@ export const aiDraftSchema = z.object({
       evidence: z.array(z.string()),
     }),
   ),
-  strengths: z.array(z.string()),
-  concerns: z.array(z.string()),
+  strengths: z.array(z.string()).describe("At most 5 short items"),
+  concerns: z.array(z.string()).describe("At most 5 short items"),
   recommendation: z.string(),
-  summary: z.string(),
-  checks: z.array(
-    z.object({
-      kind: z.enum(["personality", "not_in_notes", "score_contradiction"]),
-      sentence: z.string(),
-      reason: z.string(),
-    }),
-  ),
+  summary: z.string().describe("One line, at most 120 characters"),
 });
 
 export type AiDraftOutput = z.infer<typeof aiDraftSchema>;

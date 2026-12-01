@@ -17,12 +17,11 @@ export const COMMENT_MAX = 80;
 export const SUMMARY_MAX = 120;
 export const LIST_MAX = 5;
 
-export type CheckKind = "personality" | "notInNotes" | "scoreContradiction";
+export type CheckKind = "personality" | "scoreContradiction";
 export type CheckResult = { kind: CheckKind; sentence: string; reason: string };
 
 export const CHECK_KIND_LABELS: Record<CheckKind, string> = {
   personality: "Personality judgment",
-  notInNotes: "Not in the notes",
   scoreContradiction: "Score contradicts comment",
 };
 

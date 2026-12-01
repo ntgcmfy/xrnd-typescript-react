@@ -22,6 +22,49 @@ function output(overrides: Partial<AiDraftOutput> = {}): AiDraftOutput {
   };
 }
 
+describe("verifyDraft quote matching", () => {
+  function withQuote(quote: string): AiDraftOutput {
+    return output({
+      criteria: [
+        { score: 4, comment: "Clear.", evidence: [quote] },
+        { score: 3, comment: "Okay.", evidence: [] },
+        { score: null, comment: "Not covered.", evidence: [] },
+        { score: 5, comment: "Strong.", evidence: [] },
+      ],
+      checks: [],
+    });
+  }
+
+  it("keeps a quote that differs only in capital letters", () => {
+    const result = verifyDraft(withQuote("i HANDLED about 30 accounts"), notes);
+    expect(result.evidence.communication).toEqual(["i HANDLED about 30 accounts"]);
+    expect(result.checkResults).toEqual([]);
+  });
+
+  it("keeps a quote with a trailing full stop and stores it without the stop", () => {
+    const result = verifyDraft(
+      withQuote("I handled about 30 accounts."),
+      "I handled about 30 accounts, then left.",
+    );
+    expect(result.evidence.communication).toEqual(["I handled about 30 accounts"]);
+    expect(result.checkResults).toEqual([]);
+  });
+
+  it("still rejects a quote with different words or word order", () => {
+    for (const quote of ["I managed about 30 accounts", "30 accounts about handled"]) {
+      const result = verifyDraft(withQuote(quote), notes);
+      expect(result.evidence.communication).toEqual([]);
+      expect(result.checkResults).toEqual([]);
+    }
+  });
+
+  it("rejects a quote that is only punctuation or spaces", () => {
+    const result = verifyDraft(withQuote(" . "), notes);
+    expect(result.evidence.communication).toEqual([]);
+    expect(result.checkResults).toEqual([]);
+  });
+});
+
 describe("verifyDraft", () => {
   it("maps a valid answer and joins lists with line breaks", () => {
     const result = verifyDraft(output(), notes);
@@ -39,7 +82,7 @@ describe("verifyDraft", () => {
     ]);
   });
 
-  it("removes quotes not found word for word and reports them as notInNotes", () => {
+  it("removes quotes not found in the notes without reporting them", () => {
     const result = verifyDraft(
       output({
         criteria: [
@@ -53,9 +96,7 @@ describe("verifyDraft", () => {
       notes,
     );
     expect(result.evidence.communication).toEqual(["I like your product"]);
-    expect(result.checkResults).toEqual([
-      expect.objectContaining({ kind: "notInNotes", sentence: "I handled 30 accounts" }),
-    ]);
+    expect(result.checkResults).toEqual([]);
   });
 
   it("drops quotes of a criterion with a null score", () => {
@@ -69,13 +110,13 @@ describe("verifyDraft", () => {
     const result = verifyDraft(
       output({
         checks: [
-          { kind: "not_in_notes", sentence: "a", reason: "r" },
+          { kind: "personality", sentence: "a", reason: "r" },
           { kind: "score_contradiction", sentence: "b", reason: "r" },
         ],
       }),
       notes,
     );
-    expect(result.checkResults.map((c) => c.kind)).toEqual(["notInNotes", "scoreContradiction"]);
+    expect(result.checkResults.map((c) => c.kind)).toEqual(["personality", "scoreContradiction"]);
   });
 
   it.each([

@@ -4,11 +4,29 @@ import { findableQuotes, highlightSegments } from "@/lib/highlight";
 const notes = "Alpha beta gamma. Delta beta.";
 
 describe("findableQuotes", () => {
-  it("keeps only quotes found word for word", () => {
-    expect(findableQuotes(notes, ["beta gamma", "Beta", "", "Delta"])).toEqual([
-      "beta gamma",
-      "Delta",
+  it("keeps only quotes with the same words as the notes", () => {
+    expect(findableQuotes(notes, ["beta gamma", "", "Delta", "beta delta", "Alpha gamma"])).toEqual(
+      ["beta gamma", "Delta"],
+    );
+  });
+
+  it("ignores a full stop or comma at the end of the quote", () => {
+    expect(findableQuotes("He said a, and b. Next.", ["He said a.", "and b,"])).toEqual([
+      "He said a.",
+      "and b,",
     ]);
+    expect(highlightSegments("He said a, and b.", ["He said a."])[0]).toEqual({
+      text: "He said a",
+      highlighted: true,
+    });
+  });
+
+  it("does not match when lower-casing would change the text length", () => {
+    expect(findableQuotes("İstanbul trip", ["istanbul trip"])).toEqual([]);
+  });
+
+  it("ignores upper/lower case", () => {
+    expect(findableQuotes(notes, ["Beta", "delta beta"])).toEqual(["Beta", "delta beta"]);
   });
 });
 

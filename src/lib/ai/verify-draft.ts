@@ -1,4 +1,5 @@
 import { AiOutputError, type AiDraftOutput } from "@/lib/ai/draft-schema";
+import { indexOfQuote, trimQuote } from "@/lib/highlight";
 import {
   COMMENT_MAX,
   CRITERIA,
@@ -13,12 +14,11 @@ import {
 
 const KIND_MAP = {
   personality: "personality",
-  not_in_notes: "notInNotes",
   score_contradiction: "scoreContradiction",
 } as const;
 
 // Pure check of the AI answer against docs/design.md. Throws AiOutputError when a rule is broken.
-// Quotes not found word for word in the notes are removed and reported as "notInNotes" (not a failure).
+// Quotes not found in the notes (same words, ignoring case and end punctuation) are removed without a message (not a failure).
 export function verifyDraft(output: AiDraftOutput, notes: string): DraftResult {
   if (output.criteria.length !== CRITERIA.length) {
     throw new AiOutputError("Expected 4 criteria");
@@ -50,14 +50,8 @@ export function verifyDraft(output: AiDraftOutput, notes: string): DraftResult {
     const kept: string[] = [];
     if (score !== null) {
       for (const quote of item.evidence) {
-        if (quote.length > 0 && notes.includes(quote)) {
-          kept.push(quote);
-        } else {
-          checkResults.push({
-            kind: "notInNotes",
-            sentence: quote,
-            reason: "This quote was not found in the notes.",
-          });
+        if (quote.length > 0 && indexOfQuote(notes, quote) !== -1) {
+          kept.push(trimQuote(quote));
         }
       }
     }
