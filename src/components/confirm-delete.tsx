@@ -20,18 +20,18 @@ export function ConfirmDelete({
   if (!asking) {
     return (
       <Button variant="danger" onClick={() => setAsking(true)}>
-        削除する
+        Delete
       </Button>
     );
   }
   return (
     <div
       role="alertdialog"
-      aria-label="削除の確認"
+      aria-label="Confirm delete"
       className="flex w-full flex-col gap-3 rounded-lg border border-red-200 bg-danger-soft p-4"
     >
       <p className="text-sm font-semibold text-red-800">{message}</p>
-      {failed && <ErrorText>削除できませんでした。もう一度お試しください。</ErrorText>}
+      {failed && <ErrorText>Could not delete. Please try again.</ErrorText>}
       <div className="flex gap-2">
         <Button
           variant="danger"
@@ -49,7 +49,7 @@ export function ConfirmDelete({
             }
           }}
         >
-          はい
+          Yes
         </Button>
         {/* 間違えて消さないように、いいえを先に選んでおく */}
         <Button
@@ -60,7 +60,7 @@ export function ConfirmDelete({
           }}
           disabled={pending}
         >
-          いいえ
+          No
         </Button>
       </div>
     </div>

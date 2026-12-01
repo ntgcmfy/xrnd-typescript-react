@@ -1,0 +1,64 @@
+import { notFound } from "next/navigation";
+import { StatusBadge } from "@/components/applicants/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { LinkButton } from "@/components/ui/button";
+import { Card, CardLink } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { getApplicantWithInterviews, parseId } from "@/lib/applicants";
+import { formatDate } from "@/lib/format";
+import { requireUser } from "@/lib/session";
+
+export default async function ApplicantDetailPage({ params }: PageProps<"/applicants/[id]">) {
+  const user = await requireUser();
+  const id = parseId((await params).id);
+  const result = id === null ? null : await getApplicantWithInterviews(user.id, id);
+  if (!result) notFound();
+  const { applicant, interviews } = result;
+
+  return (
+    <>
+      <PageHeader title={applicant.name} />
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-base text-slate-700">Position: {applicant.position}</p>
+          <StatusBadge status={applicant.status} />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <LinkButton href="/">Back to list</LinkButton>
+        </div>
+      </Card>
+
+      <section className="mt-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-ink lg:text-2xl">Interviews</h2>
+          <LinkButton href={`/applicants/${applicant.id}/interviews/new`} variant="primary">
+            New interview
+          </LinkButton>
+        </div>
+        {interviews.length === 0 ? (
+          <EmptyState message="No interviews yet." />
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2 lg:gap-4">
+            {interviews.map((i) => (
+              <li key={i.id}>
+                <CardLink
+                  href={`/interviews/${i.id}/evaluation`}
+                  className="flex items-center gap-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-semibold text-ink">{formatDate(i.interviewDate)}</p>
+                    <p className="truncate text-sm text-slate-600">{i.interviewer}</p>
+                  </div>
+                  <Badge tone={i.hasEvaluation ? "green" : "slate"}>
+                    {i.hasEvaluation ? "Evaluated" : "Not evaluated"}
+                  </Badge>
+                </CardLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}

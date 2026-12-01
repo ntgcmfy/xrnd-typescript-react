@@ -277,7 +277,7 @@ Every screen follows this section. Build it with Tailwind in the shared parts of
 - **Badges:** small rounded badges with a tinted background for status, Evaluated / Not evaluated, recommendation and "Not in the notes". One badge part, used everywhere.
 - **Empty states:** a simple line icon above the message and the main action button (for example "No applicants yet. Create the first one." with the New applicant button).
 - **Icons:** a few small inline SVG components in `src/components/ui/` (info, empty state, spinner), drawn in one consistent line style. No icon package, no emoji as icons.
-- **Spacing:** one scale (multiples of 4px); one column at most `max-w-3xl` (the comparison table scrolls sideways); the same page padding on every screen.
+- **Spacing:** one scale (multiples of 4px); one column, `max-w-3xl` on phones and tablets and at most `max-w-6xl` on large screens (`lg:`) (the comparison table scrolls sideways); the same page padding on every screen.
 - **Motion:** only short colour and shadow transitions on hover and focus; nothing that moves the layout; respect `prefers-reduced-motion`.
 - **Accessibility:** text contrast at least 4.5:1, a visible focus ring on every control, tap targets at least 44px.
 - **Consistency rule:** the same thing looks the same on every screen (all primary buttons, cards, badges, error texts, headings). When a look is needed twice, add or extend a shared part instead of copying classes.

@@ -55,7 +55,7 @@ alwaysApply: false
 - On errors of the AI feature, the route handler returns:
   - 504 when the OpenAI call times out (`APIConnectionTimeoutError`).
   - 502 for every other failure: other OpenAI errors (`APIError`, `OpenAIError`), a missing setting such as `OPENAI_MODEL`, and an AI output that breaks the rules in `docs/requirements.md` (for example too many characters). For the last case, throw your own error class from the AI module in `src/lib/ai/`.
-  - The response body has one fixed Japanese message that the screen shows. Log the real error on the server with `console.error`. Never send the raw error message to the screen.
+  - The response body has one fixed message that the screen shows (English until Task 7; Task 7 adds the Japanese through the language toggle). Log the real error on the server with `console.error`. Never send the raw error message to the screen.
 
 ## AI output verification
 
@@ -79,13 +79,14 @@ alwaysApply: false
 - Screens switch by URL with the App Router: one `src/app/<path>/page.tsx` per screen. A screen that needs login calls `requireUser()`, which shows the log-in screen when nobody is logged in. Unknown paths and `notFound()` show `src/app/not-found.tsx` (「見つかりません」).
 - Every screen uses the header in `src/app/layout.tsx` (app name, the user's name and ログアウト) and starts with one `PageHeader` (one h1 per screen), including `src/app/not-found.tsx`.
 - The placeholder 「（アプリの名前）」 appears in three places: the header in `src/app/layout.tsx`, the `metadata` in the same file, and `src/app/page.tsx`. Replace all three with the app name in step 3.
+- Until Task 7 (the language toggle), all screen text is English, including the header, log-in, sign-up, `Field` and `ConfirmDelete` (Log out, Log in, Sign up, Required, Delete / Yes / No, "Delete this?"). The one exception is the not-found screen's heading, which stays 「見つかりません」 as the tasks say. Task 7 adds the Japanese back through the toggle.
 - The look follows the "Look and feel" section of `docs/design.md`. Use the `frontend-design` skill when creating or restyling shared parts, keep the rules of this file, and never style a screen with one-off colours, radii or shadows. Icons are small inline SVG components in `src/components/ui/`; no icon package.
 - Build screens from the shared parts in `src/components/ui/` (`Button`, `LinkButton`, `Card`, `PageHeader`, `Field` with `inputClass`, `ErrorText`) instead of repeating long class lists. Add a new shared part there when the same look is needed twice.
 - Tailwind is already set up: use Tailwind classes only. Do not add another CSS framework or UI library, and do not write inline `style` or colours.
 - Colour roles for buttons: `variant="primary"` for save and create, `variant="ai"` (purple) for anything that calls the AI, `variant="danger"` (red) only for delete. Error text (`ErrorText`, the error under a `Field`) is also red.
 - `Button` is `type="button"` unless you say otherwise. The submit button of a form needs `type="submit"` (see `src/components/auth-form.tsx`).
 - Delete always asks first on the same page (はい / いいえ) with the shared `ConfirmDelete` from `src/components/confirm-delete.tsx`. Do not use `window.confirm`.
-- Buttons and inputs are at least 44px high. Every screen works at 360px width (one column) and uses at most `max-w-3xl` on wide screens.
+- Buttons and inputs are at least 44px high. Every screen works at 360px width (one column) and uses `max-w-3xl` on phones and tablets and at most `max-w-6xl` on large screens (`lg:`).
 - Dates and times are shown only with the functions in `src/lib/format.ts`: `formatDate()` → `2026/11/23` only for `date` columns, `formatDateTime()` → `2026/11/23 14:30` (Japan time) for date-times. "Today" is `todayInJapan()` (today in `Asia/Tokyo`), never the server's date.
 
 ## Tests
