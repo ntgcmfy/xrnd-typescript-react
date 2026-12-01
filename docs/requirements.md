@@ -5,7 +5,7 @@
 - A logged-in recruiter registers applicants (name, position, status).
 - The recruiter records each interview of an applicant: date, interviewer name, and raw notes or transcript (up to 10000 characters).
 - With one button, the AI turns the raw notes into an evaluation sheet that uses the same 4 criteria for every interviewer.
-- The AI also checks its sheet for personality judgments, statements not found in the notes, and scores that contradict their comments.
+- The AI also checks its sheet for personality judgments and scores that contradict their comments.
 - The recruiter edits the draft and saves it. The recommendation (advance / hold / reject) is only a draft; the recruiter makes the final decision.
 - The recruiter compares the saved evaluations of one applicant side by side.
 - Every user sees only their own applicants, interviews and evaluations.
@@ -100,7 +100,7 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
   8. Buttons: "Save" (primary) and, only when a sheet is saved, "Delete sheet" (red, asks Yes / No; after "Yes" the sheet is deleted and the user stays on this screen with an empty form).
 - Before any sheet exists, the fields are empty and the check results area says "Press AI draft to create a sheet." The user can also fill the fields by hand and save.
 - "Show evidence": pressing it highlights all evidence quotes of that criterion in the notes and scrolls the notes box so that the first quote is in the vertical middle of the box (only the notes box scrolls, not the whole page); the button changes to "Hide evidence". Only one criterion is highlighted at a time: pressing another criterion's "Show evidence" button first removes the old highlight (and its button goes back to "Show evidence"), then highlights the evidence of the chosen criterion and scrolls the notes box so that its first quote is in the middle of the box. When a quote is near the start or end of the notes and cannot be centered, the box scrolls as far as it can. Pressing "Hide evidence" removes the highlight. The evidence is not shown anywhere else. If none of a criterion's evidence can be found in the notes, its button is disabled and the text "No evidence found" is shown next to it.
-- "Check results": each item shows a kind label (Personality judgment / Not in the notes / Score contradicts comment), the sentence it points at, and a short reason. When there is nothing to flag: "Nothing to flag." Check results are hints; they never block saving.
+- "Check results": each item shows a kind label (Personality judgment / Score contradicts comment), the sentence it points at, and a short reason. When there is nothing to flag: "Nothing to flag." Check results are hints; they never block saving.
 - Save: the 4 scores, the 4 comments, the recommendation and the summary are required. A missing one shows an error under it and saves nothing. On success the message "Saved." is shown and the user stays on the screen.
 
 ## Interactions
@@ -113,7 +113,7 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
 - The AI draft fills the sheet fields, the evidence and the check results on the screen, but nothing is saved until the user presses "Save". If the form already has content, the user is asked "Replace the current content with a new draft?" (Yes / No) before the AI is called.
 - The AI draft is written in the language selected when the button is pressed. Notes can be in either language.
 - When the AI fails or times out, the screen shows one fixed error message, the form keeps what the user had, and nothing is saved.
-- For each criterion the AI gives 0 to 3 evidence quotes copied word for word from the notes (none, and an empty score, when the notes do not cover the criterion). A quote that cannot be found in the notes is not highlighted and is reported as "Not in the notes" in the check results.
+- For each criterion the AI gives 0 to 3 evidence quotes copied word for word from the notes (none, and an empty score, when the notes do not cover the criterion). A quote that cannot be found in the notes is removed and not highlighted.
 - The evidence quotes are saved with the sheet. If the user edits the notes afterwards, quotes that no longer match are not highlighted.
 - The user can change scores and text after the AI draft; the check results stay as the AI returned them until the next AI draft.
 
@@ -164,7 +164,7 @@ One evaluation sheet:
 - Strengths (list) and concerns (list).
 - A draft recommendation: advance, hold or reject.
 - A one-line summary (up to 120 characters).
-- Check results: a list of items, each with a kind (personality judgment, statement not in the notes, score contradicts comment) and the sentence it points at.
+- Check results: a list of items, each with a kind (personality judgment, score contradicts comment) and the sentence it points at.
 - Everything is written in the selected language.
 
 Example for the input above:
