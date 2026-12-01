@@ -44,10 +44,12 @@ export function ApplicantForm() {
       if (response.status === 400) {
         const body = await response.json();
         setErrors(body.errors ?? {});
+        setPending(false);
         return;
       }
       if (!response.ok) {
         setFormError("Could not save. Please try again.");
+        setPending(false);
         return;
       }
       const applicant = await response.json();
@@ -55,7 +57,6 @@ export function ApplicantForm() {
       router.refresh();
     } catch {
       setFormError("Could not save. Please try again.");
-    } finally {
       setPending(false);
     }
   }

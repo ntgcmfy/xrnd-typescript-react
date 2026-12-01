@@ -124,6 +124,16 @@ describe("applicants and interviews API", () => {
     expect(detail.interviews).toEqual([]);
   });
 
+  it("returns 404, not 400, for an invalid interview on someone else's applicant", async () => {
+    const applicant = await (await postApplicant(json({ name: "Own", position: "PM" }))).json();
+    as(userB);
+    const res = await postInterview(
+      json({ interviewDate: "", interviewer: "", notes: "" }),
+      ctx(applicant.id),
+    );
+    expect(res.status).toBe(404);
+  });
+
   it("returns 404 for a bad id", async () => {
     expect((await getApplicant(new Request("http://x"), ctx("abc"))).status).toBe(404);
     expect((await getInterview(new Request("http://x"), ctx(999999999))).status).toBe(404);

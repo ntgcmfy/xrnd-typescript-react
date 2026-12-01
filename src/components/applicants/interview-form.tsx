@@ -33,7 +33,13 @@ export function InterviewForm({
     };
     const parsed = interviewSchema.safeParse(values);
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      const found = fieldErrors(parsed.error);
+      // The browser gives "" for a date like 31/2/2026; badInput tells it apart from an empty box
+      const dateInput = event.currentTarget.elements.namedItem("interviewDate");
+      if (dateInput instanceof HTMLInputElement && dateInput.validity.badInput) {
+        found.interviewDate = "Enter a real date.";
+      }
+      setErrors(found);
       return;
     }
     setErrors({});
@@ -47,10 +53,12 @@ export function InterviewForm({
       if (response.status === 400) {
         const body = await response.json();
         setErrors(body.errors ?? {});
+        setPending(false);
         return;
       }
       if (!response.ok) {
         setFormError("Could not save. Please try again.");
+        setPending(false);
         return;
       }
       const interview = await response.json();
@@ -58,7 +66,6 @@ export function InterviewForm({
       router.refresh();
     } catch {
       setFormError("Could not save. Please try again.");
-    } finally {
       setPending(false);
     }
   }

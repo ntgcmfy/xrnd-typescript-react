@@ -55,7 +55,7 @@ alwaysApply: false
 - On errors of the AI feature, the route handler returns:
   - 504 when the OpenAI call times out (`APIConnectionTimeoutError`).
   - 502 for every other failure: other OpenAI errors (`APIError`, `OpenAIError`), a missing setting such as `OPENAI_MODEL`, and an AI output that breaks the rules in `docs/requirements.md` (for example too many characters). For the last case, throw your own error class from the AI module in `src/lib/ai/`.
-  - The response body has one fixed Japanese message that the screen shows. Log the real error on the server with `console.error`. Never send the raw error message to the screen.
+  - The response body has one fixed message that the screen shows (English until Task 7; Task 7 adds the Japanese through the language toggle). Log the real error on the server with `console.error`. Never send the raw error message to the screen.
 
 ## AI output verification
 

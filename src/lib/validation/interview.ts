@@ -6,8 +6,8 @@ export const interviewSchema = z.object({
   interviewDate: z
     .string({ error: "Date is required." })
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date is required.")
-    .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), "Date is required."),
+    .min(1, "Date is required.")
+    .pipe(z.iso.date("Enter a real date.")),
   interviewer: z
     .string({ error: "Interviewer is required." })
     .trim()

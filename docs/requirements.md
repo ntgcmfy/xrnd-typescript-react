@@ -15,7 +15,7 @@
 Common to every screen:
 
 - A header at the top with: the app name, a language toggle button (shows "EN" when the screen is Japanese and "日本語" when it is English), and, when logged in, the user's name and a Log-out button. Log-in and Sign-up show the header without the name and Log-out.
-- Below the header, one page title (one per screen), then the content. The content is one column and at most 3xl wide.
+- Below the header, one page title (one per screen), then the content. The content is one column, 3xl wide on phones and tablets and at most 6xl wide on large screens (`lg:`).
 - The language toggle switches all screen text between Japanese and English: labels, buttons, placeholders, messages, errors, criteria names, status names and the not-found screen. The choice is remembered for the next visit. The default is Japanese. Text the user typed is never translated.
 - Buttons and inputs are at least 44px high. Every screen works at 360px width.
 - Dates are shown as `2026/11/23`, in the same format in both languages.

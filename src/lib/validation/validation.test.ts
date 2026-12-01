@@ -39,5 +39,17 @@ describe("interviewSchema", () => {
   });
   it("rejects an impossible date", () => {
     expect(interviewSchema.safeParse({ ...ok, interviewDate: "2026-13-45" }).success).toBe(false);
+    expect(interviewSchema.safeParse({ ...ok, interviewDate: "2026-02-30" }).success).toBe(false);
+  });
+  it("tells an empty date from a wrong one", () => {
+    const message = (interviewDate: string) => {
+      const r = interviewSchema.safeParse({ ...ok, interviewDate });
+      return r.success ? null : fieldErrors(r.error).interviewDate;
+    };
+    expect(message("")).toBe("Date is required.");
+    expect(message("2026-02-30")).toBe("Enter a real date.");
+  });
+  it("accepts a real leap day", () => {
+    expect(interviewSchema.safeParse({ ...ok, interviewDate: "2024-02-29" }).success).toBe(true);
   });
 });
