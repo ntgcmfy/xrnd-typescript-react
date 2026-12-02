@@ -49,6 +49,7 @@
 - Done when:
   - "Edit" on the applicant detail opens the form filled with saved values; saving goes to the detail and shows the changes; "Cancel" goes back to the detail without saving.
   - "Edit notes" on an interview card or the sheet opens the interview form filled in; saving goes to the applicant detail and the existing evaluation sheet stays as it was.
+  - The applicant detail has a red "Delete Applicant" button at the right end of the row with "Edit" and "Back to list".
   - "Delete" asks "Delete this?" (Yes / No); "No" changes nothing; "Yes" on an interview deletes it and its sheet and goes to the applicant detail; "Yes" on an applicant deletes it, its interviews and sheets and goes to the list.
   - If notes are edited, evidence quotes that no longer match are not highlighted.
   - On the applicant detail, the status is a dropdown (In progress / Offer / Rejected / Withdrawn); choosing one saves it at once, shows the new status, and it is kept after reload and shown in the list; a failed save shows one fixed error and keeps the old status.

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ComparisonTable } from "@/components/evaluation/comparison-table";
+import { DeleteApplicantButton } from "@/components/applicants/delete-applicant-button";
 import { StatusSelect } from "@/components/applicants/status-select";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -28,6 +29,9 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
         <div className="mt-4 flex flex-wrap gap-2">
           <LinkButton href={`/applicants/${applicant.id}/edit`}>Edit</LinkButton>
           <LinkButton href="/">Back to list</LinkButton>
+          <div className="ml-auto">
+            <DeleteApplicantButton applicantId={applicant.id} />
+          </div>
         </div>
       </Card>
 
