@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { mockDraftOutput } from "../src/lib/ai/mocks/draft-evaluation";
 
-// The one flow shown in the presentation: sign up, add an applicant and an interview, AI draft, lists, log out
-test("signs up, adds an applicant and an interview, creates an AI draft, and logs out", async ({
+// The one flow shown in the presentation: sign up, add an applicant and an interview, AI draft, save, comparison, lists, log out
+test("signs up, adds an applicant and interviews, creates an AI draft, saves sheets, compares them, and logs out", async ({
   page,
 }) => {
   const stamp = Date.now();
