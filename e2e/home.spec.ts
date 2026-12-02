@@ -10,8 +10,20 @@ test("signs up, adds an applicant and interviews, creates an AI draft, saves she
   const interviewer = "E2E-TEST Interviewer";
   const notes = "E2E-TEST notes: test data only.";
 
+  // The app starts in Japanese; this flow checks the English texts, so choose English first
+  await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3100" }]);
+
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
+
+  // The toggle switches the screen and the choice stays after a reload
+  await page.getByRole("button", { name: "日本語" }).click();
+  await expect(page.getByRole("heading", { name: "ログイン" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "ログイン" })).toBeVisible();
+  await page.getByRole("button", { name: "EN" }).click();
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
+
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByLabel("Name").fill("E2E Test");
   await page.getByLabel("Email").fill(`e2e-${stamp}@example.com`);

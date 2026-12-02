@@ -3,13 +3,6 @@ import { z } from "zod";
 export const APPLICANT_STATUSES = ["inProgress", "offer", "rejected", "withdrawn"] as const;
 export type ApplicantStatus = (typeof APPLICANT_STATUSES)[number];
 
-export const STATUS_LABELS: Record<ApplicantStatus, string> = {
-  inProgress: "In progress",
-  offer: "Offer",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-};
-
 const text50 = (label: string) =>
   z
     .string({ error: `${label} is required.` })

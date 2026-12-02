@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { useI18n } from "@/lib/i18n/provider";
 
 export function LogoutButton() {
   const router = useRouter();
+  const { t } = useI18n();
 
   async function onClick() {
     await authClient.signOut();
@@ -15,7 +17,7 @@ export function LogoutButton() {
 
   return (
     <Button variant="ghost" onClick={onClick}>
-      Log out
+      {t("nav.logout")}
     </Button>
   );
 }

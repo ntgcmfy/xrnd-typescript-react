@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useI18n } from "@/lib/i18n/provider";
 
 // Input look: at least 44px high, 16px text. Use as <input className={inputClass} />
 export const inputClass =
@@ -21,13 +24,14 @@ export function Field({
   error?: string;
   children: ReactNode;
 }) {
+  const { t, tm } = useI18n();
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={htmlFor} className="text-sm font-semibold text-slate-800">
         {label}
         {required && (
           <span aria-hidden className="ml-1.5 text-xs font-medium text-danger">
-            Required
+            {t("common.required")}
           </span>
         )}
       </label>
@@ -35,7 +39,7 @@ export function Field({
       {hint && <p className="text-xs text-slate-500">{hint}</p>}
       {error && (
         <p id={`${htmlFor}-error`} className="text-sm text-danger">
-          {error}
+          {tm(error)}
         </p>
       )}
     </div>

@@ -5,16 +5,16 @@ import { useState } from "react";
 import { TONES } from "@/components/applicants/status-badge";
 import { tones } from "@/components/ui/badge";
 import { ErrorText } from "@/components/ui/error-text";
-import {
-  APPLICANT_STATUSES,
-  STATUS_LABELS,
-  type ApplicantStatus,
-} from "@/lib/validation/applicant";
+import { useI18n } from "@/lib/i18n/provider";
+import { APPLICANT_STATUSES, type ApplicantStatus } from "@/lib/validation/applicant";
 
 // The status shown as a badge-looking native dropdown. Choosing a value saves it right away.
 export function StatusSelect({ applicantId, status }: { applicantId: number; status: string }) {
   const router = useRouter();
-  const initial = (status in STATUS_LABELS ? status : "inProgress") as ApplicantStatus;
+  const { t } = useI18n();
+  const initial = (
+    (APPLICANT_STATUSES as readonly string[]).includes(status) ? status : "inProgress"
+  ) as ApplicantStatus;
   const [value, setValue] = useState<ApplicantStatus>(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +34,7 @@ export function StatusSelect({ applicantId, status }: { applicantId: number; sta
       router.refresh();
     } catch {
       setValue(previous);
-      setError("Could not change the status. Please try again.");
+      setError(t("status.changeFailed"));
     } finally {
       setSaving(false);
     }
@@ -43,7 +43,7 @@ export function StatusSelect({ applicantId, status }: { applicantId: number; sta
   return (
     <div className="flex flex-col items-start gap-1.5">
       <label htmlFor="applicant-status" className="sr-only">
-        Status
+        {t("common.status")}
       </label>
       <div className="relative">
         <select
@@ -55,7 +55,7 @@ export function StatusSelect({ applicantId, status }: { applicantId: number; sta
         >
           {APPLICANT_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {STATUS_LABELS[s]}
+              {t(`status.${s}`)}
             </option>
           ))}
         </select>

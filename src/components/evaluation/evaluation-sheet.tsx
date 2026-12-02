@@ -10,11 +10,10 @@ import { ErrorText } from "@/components/ui/error-text";
 import { Field, inputClass } from "@/components/ui/field";
 import { EyeIcon, SpinnerIcon } from "@/components/ui/icons";
 import { highlightSegments, findableQuotes } from "@/lib/highlight";
+import { useI18n } from "@/lib/i18n/provider";
 import {
-  CHECK_KIND_LABELS,
   COMMENT_MAX,
   CRITERIA,
-  CRITERION_LABELS,
   RECOMMENDATIONS,
   SUMMARY_MAX,
   type CheckKind,
@@ -23,11 +22,6 @@ import {
   type DraftResult,
   type SavedSheet,
 } from "@/lib/evaluation";
-
-const DRAFT_ERROR = "Could not create the draft. Please try again.";
-const EMPTY_NOTES_ERROR = "The notes are empty. Add notes before creating a draft.";
-
-const SAVE_ERROR = "Could not save. Please try again.";
 
 const emptyRecord = <T,>(value: T) =>
   Object.fromEntries(CRITERIA.map((c) => [c, value])) as Record<Criterion, T>;
@@ -48,6 +42,10 @@ export function EvaluationSheet({
   notes: string;
   initial: SavedSheet | null;
 }) {
+  const { lang, t, tm } = useI18n();
+  const DRAFT_ERROR = t("eval.draftError");
+  const EMPTY_NOTES_ERROR = t("eval.emptyNotes");
+  const SAVE_ERROR = t("common.saveFailed");
   const [scores, setScores] = useState<Record<Criterion, string>>(
     initial
       ? (Object.fromEntries(CRITERIA.map((c) => [c, String(initial.scores[c])])) as Record<
@@ -173,11 +171,11 @@ export function EvaluationSheet({
       const response = await fetch(`/api/interviews/${interviewId}/evaluation/draft`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: "en" }),
+        body: JSON.stringify({ language: lang }),
       });
       if (response.status === 400) {
         const body = await response.json().catch(() => ({}));
-        setError(body?.errors?.notes ?? DRAFT_ERROR);
+        setError(body?.errors?.notes ? tm(body.errors.notes) : DRAFT_ERROR);
         return;
       }
       if (!response.ok) {
@@ -226,12 +224,12 @@ export function EvaluationSheet({
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       <Card className="lg:sticky lg:top-4">
-        <h2 className="mb-3 text-xl font-bold text-ink">Interview notes</h2>
+        <h2 className="mb-3 text-xl font-bold text-ink">{t("eval.notesTitle")}</h2>
         <div
           ref={boxRef}
           tabIndex={0}
           role="region"
-          aria-label="Interview notes"
+          aria-label={t("eval.notesTitle")}
           data-testid="notes-box"
           className="relative h-80 overflow-y-auto whitespace-pre-wrap break-words rounded-control border border-slate-200 bg-white p-4 text-base leading-[1.7] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[calc(100vh-10rem)]"
         >
@@ -257,31 +255,29 @@ export function EvaluationSheet({
         <section className="flex flex-col gap-4 rounded-card border border-ai/20 bg-ai-soft p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="ai" onClick={onAiDraft} disabled={pending}>
-              AI draft
+              {t("eval.aiDraft")}
             </Button>
-            <Badge tone="ai">Draft</Badge>
+            <Badge tone="ai">{t("eval.draftBadge")}</Badge>
             {pending && (
               <p role="status" className="flex items-center gap-2 text-sm text-ai">
                 <SpinnerIcon className="size-5" />
-                Creating the draft…
+                {t("eval.creating")}
               </p>
             )}
           </div>
           {asking && (
             <div
               role="alertdialog"
-              aria-label="Confirm replace"
+              aria-label={t("eval.confirmReplace")}
               className="flex flex-col gap-3 rounded-control border border-ai/30 bg-white p-4"
             >
-              <p className="text-sm font-semibold text-ink">
-                Replace the current content with a new draft?
-              </p>
+              <p className="text-sm font-semibold text-ink">{t("eval.replaceQuestion")}</p>
               <div className="flex gap-2">
                 <Button variant="ai" onClick={() => void createDraft()}>
-                  Yes
+                  {t("common.yes")}
                 </Button>
                 <Button autoFocus onClick={() => setAsking(false)}>
-                  No
+                  {t("common.no")}
                 </Button>
               </div>
             </div>
@@ -290,7 +286,9 @@ export function EvaluationSheet({
         </section>
 
         <Card className="flex flex-col divide-y divide-slate-200 !p-0">
-          <h2 className="px-5 pb-3 pt-5 text-xl font-bold text-ink sm:px-6 sm:pt-6">Evaluation</h2>
+          <h2 className="px-5 pb-3 pt-5 text-xl font-bold text-ink sm:px-6 sm:pt-6">
+            {t("eval.evaluation")}
+          </h2>
           {CRITERIA.map((c) => {
             const findable = findableQuotes(notes, evidence[c]);
             const isActive = active === c;
@@ -303,7 +301,7 @@ export function EvaluationSheet({
               >
                 <div className="flex items-center justify-between gap-3">
                   <h3 id={`${c}-title`} className="text-lg font-bold text-ink">
-                    {CRITERION_LABELS[c]}
+                    {t(`criterion.${c}`)}
                   </h3>
                   {scores[c] !== "" && (
                     <Badge
@@ -316,7 +314,11 @@ export function EvaluationSheet({
                   )}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
-                  <Field label="Score" htmlFor={`${c}-score`} error={errors[`scores.${c}`]}>
+                  <Field
+                    label={t("eval.score")}
+                    htmlFor={`${c}-score`}
+                    error={errors[`scores.${c}`]}
+                  >
                     <select
                       id={`${c}-score`}
                       aria-invalid={!!errors[`scores.${c}`]}
@@ -333,7 +335,11 @@ export function EvaluationSheet({
                       ))}
                     </select>
                   </Field>
-                  <Field label="Comment" htmlFor={`${c}-comment`} error={errors[`comments.${c}`]}>
+                  <Field
+                    label={t("eval.comment")}
+                    htmlFor={`${c}-comment`}
+                    error={errors[`comments.${c}`]}
+                  >
                     <AutoTextarea
                       id={`${c}-comment`}
                       aria-invalid={!!errors[`comments.${c}`]}
@@ -348,16 +354,18 @@ export function EvaluationSheet({
                   <Button
                     disabled={findable.length === 0}
                     aria-pressed={isActive}
-                    aria-label={`${isActive ? "Hide" : "Show"} evidence: ${CRITERION_LABELS[c]}`}
+                    aria-label={t(isActive ? "eval.hideEvidenceFor" : "eval.showEvidenceFor", {
+                      criterion: t(`criterion.${c}`),
+                    })}
                     onClick={() => {
                       setActiveCheck(null);
                       setActive(isActive ? null : c);
                     }}
                   >
-                    {isActive ? "Hide evidence" : "Show evidence"}
+                    {isActive ? t("eval.hideEvidence") : t("eval.showEvidence")}
                   </Button>
                   {findable.length === 0 && (
-                    <span className="text-sm text-slate-600">No evidence found</span>
+                    <span className="text-sm text-slate-600">{t("eval.noEvidence")}</span>
                   )}
                 </div>
               </div>
@@ -365,11 +373,11 @@ export function EvaluationSheet({
           })}
 
           <div className="flex flex-col gap-4 px-5 py-5 sm:px-6 sm:pb-6">
-            <h3 className="text-lg font-bold text-ink">Overall</h3>
+            <h3 className="text-lg font-bold text-ink">{t("eval.overall")}</h3>
             <Field
-              label="Strengths"
+              label={t("eval.strengths")}
               htmlFor="strengths"
-              hint="One per line, up to 5 lines."
+              hint={t("eval.listHint")}
               error={errors.strengths}
             >
               <AutoTextarea
@@ -382,9 +390,9 @@ export function EvaluationSheet({
               />
             </Field>
             <Field
-              label="Concerns"
+              label={t("eval.concerns")}
               htmlFor="concerns"
-              hint="One per line, up to 5 lines."
+              hint={t("eval.listHint")}
               error={errors.concerns}
             >
               <AutoTextarea
@@ -397,7 +405,7 @@ export function EvaluationSheet({
               />
             </Field>
             <Field
-              label="Recommendation (draft)"
+              label={t("eval.recommendation")}
               htmlFor="recommendation"
               error={errors.recommendation}
             >
@@ -412,15 +420,15 @@ export function EvaluationSheet({
                 <option value=""></option>
                 {RECOMMENDATIONS.map((r) => (
                   <option key={r} value={r}>
-                    {r}
+                    {t(`rec.${r}`)}
                   </option>
                 ))}
               </select>
             </Field>
             <p className="rounded-control bg-ai-soft px-3 py-2 text-sm font-medium text-ai">
-              This is only a draft. The final decision is yours.
+              {t("eval.draftOnly")}
             </p>
-            <Field label="Summary" htmlFor="summary" error={errors.summary}>
+            <Field label={t("eval.summary")} htmlFor="summary" error={errors.summary}>
               <AutoTextarea
                 id="summary"
                 aria-invalid={!!errors.summary}
@@ -435,29 +443,27 @@ export function EvaluationSheet({
           <div className="flex flex-col gap-3 px-5 py-5 sm:px-6 sm:pb-6">
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="primary" onClick={() => void save()} disabled={saving}>
-                Save
+                {t("common.save")}
               </Button>
               {saving && (
                 <p role="status" className="flex items-center gap-2 text-sm text-slate-600">
                   <SpinnerIcon className="size-5" />
-                  Saving…
+                  {t("common.saving")}
                 </p>
               )}
               {savedMessage && (
                 <p role="status" className="text-sm font-semibold text-emerald-700">
-                  Saved.
+                  {t("common.saved")}
                 </p>
               )}
             </div>
             {saveError && <ErrorText>{saveError}</ErrorText>}
-            {Object.keys(errors).length > 0 && (
-              <ErrorText>Fix the errors above and press Save again.</ErrorText>
-            )}
+            {Object.keys(errors).length > 0 && <ErrorText>{t("eval.fixErrors")}</ErrorText>}
             {isSaved && (
               <div className="flex flex-wrap gap-2">
                 <ConfirmDelete
-                  label="Delete sheet"
-                  message="Delete this?"
+                  label={t("eval.deleteSheet")}
+                  message={t("common.deleteThis")}
                   onConfirm={deleteSheet}
                 />
               </div>
@@ -466,17 +472,17 @@ export function EvaluationSheet({
         </Card>
 
         <Card>
-          <h3 className="mb-3 text-lg font-bold text-ink">Check results</h3>
+          <h3 className="mb-3 text-lg font-bold text-ink">{t("eval.checkResults")}</h3>
           {!hasDraft ? (
-            <p className="text-base text-slate-700">Press AI draft to create a sheet.</p>
+            <p className="text-base text-slate-700">{t("eval.pressAiDraft")}</p>
           ) : checkResults.length === 0 ? (
-            <p className="text-base text-slate-700">Nothing to flag.</p>
+            <p className="text-base text-slate-700">{t("eval.nothingToFlag")}</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {checkResults.map((item, index) => (
                 <li key={index} className="flex flex-col gap-1">
                   <div>
-                    <Badge tone={kindTone[item.kind]}>{CHECK_KIND_LABELS[item.kind]}</Badge>
+                    <Badge tone={kindTone[item.kind]}>{t(`check.${item.kind}`)}</Badge>
                   </div>
                   <p className="text-base text-ink">{item.sentence}</p>
                   <p className="text-sm text-slate-600">{item.reason}</p>
@@ -499,11 +505,11 @@ export function EvaluationSheet({
                         )}
                       >
                         <EyeIcon className="size-4" />
-                        {activeCheck === index ? "Hide in notes" : "Show in notes"}
+                        {activeCheck === index ? t("eval.hideInNotes") : t("eval.showInNotes")}
                       </button>
                     </div>
                   ) : (
-                    <p className="text-sm text-slate-500">Not found in the notes</p>
+                    <p className="text-sm text-slate-500">{t("eval.notFoundInNotes")}</p>
                   )}
                 </li>
               ))}

@@ -6,6 +6,7 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { ErrorText } from "@/components/ui/error-text";
 import { Field, inputClass } from "@/components/ui/field";
+import { useI18n } from "@/lib/i18n/provider";
 import { fieldErrors } from "@/lib/validation/applicant";
 import { NOTES_MAX, interviewSchema } from "@/lib/validation/interview";
 
@@ -20,6 +21,7 @@ export function InterviewForm({
   initial?: { id: number; interviewDate: string; interviewer: string; notes: string };
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export function InterviewForm({
         return;
       }
       if (!response.ok) {
-        setFormError("Could not save. Please try again.");
+        setFormError(t("common.saveFailed"));
         setPending(false);
         return;
       }
@@ -73,14 +75,19 @@ export function InterviewForm({
       );
       router.refresh();
     } catch {
-      setFormError("Could not save. Please try again.");
+      setFormError(t("common.saveFailed"));
       setPending(false);
     }
   }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <Field label="Interview date" htmlFor="interviewDate" required error={errors.interviewDate}>
+      <Field
+        label={t("interview.date")}
+        htmlFor="interviewDate"
+        required
+        error={errors.interviewDate}
+      >
         <input
           id="interviewDate"
           name="interviewDate"
@@ -91,7 +98,12 @@ export function InterviewForm({
           aria-describedby={errors.interviewDate ? "interviewDate-error" : undefined}
         />
       </Field>
-      <Field label="Interviewer" htmlFor="interviewer" required error={errors.interviewer}>
+      <Field
+        label={t("interview.interviewer")}
+        htmlFor="interviewer"
+        required
+        error={errors.interviewer}
+      >
         <input
           id="interviewer"
           name="interviewer"
@@ -102,7 +114,7 @@ export function InterviewForm({
         />
       </Field>
       <Field
-        label="Notes"
+        label={t("interview.notes")}
         htmlFor="notes"
         required
         error={errors.notes}
@@ -122,12 +134,12 @@ export function InterviewForm({
       {formError && <ErrorText>{formError}</ErrorText>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={pending}>
-          Save
+          {t("common.save")}
         </Button>
-        <LinkButton href={`/applicants/${applicantId}`}>Cancel</LinkButton>
+        <LinkButton href={`/applicants/${applicantId}`}>{t("common.cancel")}</LinkButton>
         {initial && (
           <ConfirmDelete
-            message="Delete this?"
+            message={t("common.deleteThis")}
             onConfirm={async () => {
               const response = await fetch(`/api/interviews/${initial.id}`, { method: "DELETE" });
               if (!response.ok) throw new Error(`delete failed: ${response.status}`);
