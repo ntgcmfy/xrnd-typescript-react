@@ -55,6 +55,11 @@ export async function updateApplicantStatus(userId: string, id: number, status: 
   return prisma.applicant.findFirst({ where: { id, userId } });
 }
 
+export async function applicantExists(userId: string, id: number) {
+  const found = await prisma.applicant.findFirst({ where: { id, userId }, select: { id: true } });
+  return found !== null;
+}
+
 // null when the applicant does not exist or belongs to someone else
 export async function getApplicantWithInterviews(userId: string, id: number) {
   const applicant = await prisma.applicant.findFirst({ where: { id, userId } });

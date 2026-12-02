@@ -1,4 +1,5 @@
 import {
+  applicantExists,
   deleteApplicant,
   getApplicantWithInterviews,
   parseId,
@@ -29,8 +30,8 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/app
   const body = await request.json().catch(() => null);
   const full = !!body && typeof body === "object" && ("name" in body || "position" in body);
   // an unknown or someone else's applicant is 404 even when the body is invalid
-  const own = await getApplicantWithInterviews(user.id, id);
-  if (!own) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!(await applicantExists(user.id, id)))
+    return Response.json({ error: "Not found" }, { status: 404 });
 
   if (full) {
     const parsed = applicantSchema.safeParse(body);
