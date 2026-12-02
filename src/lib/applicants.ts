@@ -52,13 +52,42 @@ export async function getApplicantWithInterviews(userId: string, id: number) {
   const interviews = await prisma.interview.findMany({
     where: { applicantId: id },
     orderBy: [{ interviewDate: "desc" }, { id: "desc" }],
-    select: { id: true, interviewDate: true, interviewer: true },
+    select: {
+      id: true,
+      interviewDate: true,
+      interviewer: true,
+      evaluation: {
+        select: {
+          communicationScore: true,
+          skillsScore: true,
+          problemSolvingScore: true,
+          motivationScore: true,
+          recommendation: true,
+          summary: true,
+        },
+      },
+    },
   });
-  // Evaluations come in Task 2/3; until then every interview is "not evaluated".
+  const comparison = interviews
+    .filter((i) => i.evaluation)
+    .map((i) => ({
+      interviewId: i.id,
+      interviewDate: i.interviewDate,
+      interviewer: i.interviewer,
+      scores: {
+        communication: i.evaluation!.communicationScore,
+        skills: i.evaluation!.skillsScore,
+        problemSolving: i.evaluation!.problemSolvingScore,
+        motivation: i.evaluation!.motivationScore,
+      },
+      recommendation: i.evaluation!.recommendation,
+      summary: i.evaluation!.summary,
+    }))
+    .reverse(); // interviews are newest first; the table is oldest first
   return {
     applicant,
-    interviews: interviews.map((i) => ({ ...i, hasEvaluation: false })),
-    comparison: [] as never[],
+    interviews: interviews.map(({ evaluation, ...i }) => ({ ...i, hasEvaluation: !!evaluation })),
+    comparison,
   };
 }
 
