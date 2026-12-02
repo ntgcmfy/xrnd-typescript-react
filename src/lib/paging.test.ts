@@ -16,8 +16,8 @@ describe("pageNumbers", () => {
 describe("helpers", () => {
   it("totalPagesFor", () => {
     expect(totalPagesFor(0)).toBe(1);
-    expect(totalPagesFor(20)).toBe(1);
-    expect(totalPagesFor(21)).toBe(2);
+    expect(totalPagesFor(10)).toBe(1);
+    expect(totalPagesFor(11)).toBe(2);
   });
   it("parsePage", () => {
     expect(parsePage(null)).toBe(1);

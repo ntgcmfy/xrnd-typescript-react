@@ -59,7 +59,7 @@
 
 - What to do: Add the name search and the paging with page numbers to the applicant list.
 - Done when:
-  - With 21 or more applicants, the list shows 20 per page, and "First" / "Previous" / "Next" / "Last" work and are disabled on the first / last page; the page numbers start at the current page (`1 2 … n-1 n` on page 1, `2 3 … n-1 n` on page 2), a number jumps to that page, and the current number is marked and not clickable; with one page all of them are hidden.
+  - With 11 or more applicants, the list shows 10 per page, and "First" / "Previous" / "Next" / "Last" work and are disabled on the first / last page; the page numbers start at the current page (`1 2 … n-1 n` on page 1, `2 3 … n-1 n` on page 2), a number jumps to that page, and the current number is marked and not clickable; with one page all of them are hidden.
   - The list shows the search bar; typing updates the list 300 ms after the last key (partial, case-insensitive, spaces ignored) and restarts at page 1; with no match it shows "No applicants match."
   - The search never shows another user's applicants.
   - The project's check command (`npm run check`) passes

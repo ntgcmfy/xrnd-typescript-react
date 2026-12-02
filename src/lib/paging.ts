@@ -1,4 +1,4 @@
-export const PAGE_SIZE = 20;
+export const PAGE_SIZE = 10;
 
 // Lower-case and drop all spaces so "ta ro" matches "Taro".
 export function normalizeSearch(text: string): string {

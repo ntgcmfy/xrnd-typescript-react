@@ -133,7 +133,7 @@ Email format rule (used by sign-up and log-in): text, one "@", then a domain wit
 | POST | /api/auth/sign-in/email | no | Log-in. Bad email format: 400 with the field error. Wrong email or password: 401 | { email, password } | { user } + session cookie |
 | POST | /api/auth/sign-out | yes | Log-out: ends the session | — | { success: true } |
 | GET | /api/me | yes | Current user (name for the header) | — | { id, name, email } |
-| GET | /api/applicants | yes | List own applicants, newest first, name search | query: `q` (partial, case-insensitive, trimmed), `page` (default 1; 20 per page) | { items: [{ id, name, position, status }], page, totalPages, total } |
+| GET | /api/applicants | yes | List own applicants, newest first, name search | query: `q` (partial, case-insensitive, trimmed), `page` (default 1; 10 per page) | { items: [{ id, name, position, status }], page, totalPages, total } |
 | POST | /api/applicants | yes | Create applicant | { name, position, status? } | applicant (201) |
 | GET | /api/applicants/[id] | yes | One applicant with its interviews (newest date first, each with hasEvaluation) and the evaluated interviews for the comparison table (oldest first, with scores, recommendation, summary) | — | { applicant, interviews: [...], comparison: [...] } |
 | PATCH | /api/applicants/[id] | yes | Update applicant | { name, position, status } | applicant |

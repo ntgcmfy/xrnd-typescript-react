@@ -33,13 +33,13 @@ describe("applicant search and paging", () => {
     await prisma.user.deleteMany({ where: { id: { in: [userA.id, userB.id] } } });
   });
 
-  it("pages 20 at a time", async () => {
+  it("pages 10 at a time", async () => {
     const p1 = await list("");
-    expect(p1).toMatchObject({ page: 1, totalPages: 3, total: 46 });
-    expect(p1.items).toHaveLength(20);
+    expect(p1).toMatchObject({ page: 1, totalPages: 5, total: 46 });
+    expect(p1.items).toHaveLength(10);
     expect(p1.items[0].name).toBe("Yamada Taro");
-    expect((await list("?page=3")).items).toHaveLength(6);
-    expect((await list("?page=99")).page).toBe(3);
+    expect((await list("?page=5")).items).toHaveLength(6);
+    expect((await list("?page=99")).page).toBe(5);
     expect((await list("?page=abc")).page).toBe(1);
   });
 
