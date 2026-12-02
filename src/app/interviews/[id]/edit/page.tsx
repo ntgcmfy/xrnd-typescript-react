@@ -5,10 +5,12 @@ import { Card } from "@/components/ui/card";
 import { Narrow } from "@/components/ui/narrow";
 import { PageHeader } from "@/components/ui/page-header";
 import { getInterview, parseId } from "@/lib/applicants";
+import { getT } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
 
 export default async function EditInterviewPage({ params }: PageProps<"/interviews/[id]/edit">) {
   const user = await requireUser();
+  const { t } = await getT();
   const id = parseId((await params).id);
   const result = id === null ? null : await getInterview(user.id, id);
   if (!result) notFound();
@@ -17,7 +19,7 @@ export default async function EditInterviewPage({ params }: PageProps<"/intervie
 
   return (
     <>
-      <PageHeader title="Edit interview" description={applicant.name} />
+      <PageHeader title={t("interview.edit")} description={applicant.name} />
       <Narrow>
         <Card>
           <PersonalInfoNote />

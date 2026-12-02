@@ -1,14 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import {
-  CRITERIA,
-  CRITERION_LABELS,
-  RECOMMENDATION_LABELS,
-  markExtremes,
-  type Criterion,
-  type Recommendation,
-} from "@/lib/evaluation";
+import { CRITERIA, markExtremes, type Criterion, type Recommendation } from "@/lib/evaluation";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/provider";
 
 export type ComparisonItem = {
   interviewId: number;
@@ -27,10 +23,11 @@ const cell = "w-48 min-w-48 px-3 py-3 align-top text-base text-ink";
 
 // Side-by-side table of the evaluated interviews, oldest on the left.
 export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
+  const { t } = useI18n();
   if (items.length < 2) {
     return (
       <p className="rounded-card border border-slate-200 bg-white p-5 text-base text-slate-700">
-        Save evaluations of at least 2 interviews to compare them.
+        {t("compare.needTwo")}
       </p>
     );
   }
@@ -38,14 +35,14 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
     <div
       tabIndex={0}
       role="region"
-      aria-label="Comparison of interviews"
+      aria-label={t("compare.region")}
       className="overflow-x-auto rounded-card border border-slate-200/80 bg-white shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <table className="w-full table-fixed border-collapse">
         <thead>
           <tr className="border-b border-slate-200">
             <th scope="col" className={labelCell}>
-              <span className="sr-only">Item</span>
+              <span className="sr-only">{t("compare.item")}</span>
             </th>
             {items.map((item) => (
               <th key={item.interviewId} scope="col" className={`${cell} text-left`}>
@@ -66,7 +63,7 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
             return (
               <tr key={c}>
                 <th scope="row" className={labelCell}>
-                  {CRITERION_LABELS[c]}
+                  {t(`criterion.${c}`)}
                 </th>
                 {items.map((item, index) => (
                   <td key={item.interviewId} className={cell}>
@@ -75,7 +72,9 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
                       <span
                         className={`ml-2 text-xs font-medium ${marks[index] === "high" ? "text-emerald-700" : "text-slate-500"}`}
                       >
-                        {marks[index] === "high" ? "▲ Highest" : "▼ Lowest"}
+                        {marks[index] === "high"
+                          ? `▲ ${t("compare.highest")}`
+                          : `▼ ${t("compare.lowest")}`}
                       </span>
                     )}
                   </td>
@@ -85,20 +84,21 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
           })}
           <tr>
             <th scope="row" className={labelCell}>
-              Recommendation
+              {t("compare.recommendation")}
             </th>
             {items.map((item) => (
               <td key={item.interviewId} className={cell}>
                 <Badge tone={recTone[item.recommendation as Recommendation] ?? "slate"}>
-                  {RECOMMENDATION_LABELS[item.recommendation as Recommendation] ??
-                    item.recommendation}
+                  {item.recommendation in recTone
+                    ? t(`rec.${item.recommendation as Recommendation}`)
+                    : item.recommendation}
                 </Badge>
               </td>
             ))}
           </tr>
           <tr>
             <th scope="row" className={labelCell}>
-              Summary
+              {t("compare.summary")}
             </th>
             {items.map((item) => (
               <td key={item.interviewId} className={`${cell} text-sm leading-relaxed`}>

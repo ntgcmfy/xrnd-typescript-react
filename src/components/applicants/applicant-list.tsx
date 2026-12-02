@@ -6,17 +6,15 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { CardLink } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { inputClass } from "@/components/ui/field";
+import { useI18n } from "@/lib/i18n/provider";
 import { pageNumbers } from "@/lib/paging";
-import {
-  APPLICANT_STATUSES,
-  STATUS_LABELS,
-  type ApplicantStatus,
-} from "@/lib/validation/applicant";
+import { APPLICANT_STATUSES, type ApplicantStatus } from "@/lib/validation/applicant";
 
 type Item = { id: number; name: string; position: string; status: ApplicantStatus };
 type Data = { items: Item[]; page: number; totalPages: number; total: number };
 
 export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: boolean }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [query, setQuery] = useState(""); // the debounced text
   const [status, setStatus] = useState<ApplicantStatus | "all">("inProgress");
@@ -70,20 +68,20 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
         <div className="mb-4 flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">
             <label htmlFor="applicant-search" className="sr-only">
-              Search by name
+              {t("home.searchByName")}
             </label>
             <input
               id="applicant-search"
               type="search"
               className={inputClass}
-              placeholder="Search by name"
+              placeholder={t("home.searchByName")}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
           </div>
           <div className="sm:w-48">
             <label htmlFor="applicant-status" className="sr-only">
-              Status
+              {t("common.status")}
             </label>
             <select
               id="applicant-status"
@@ -94,25 +92,25 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
                 setPage(1);
               }}
             >
-              <option value="all">All</option>
+              <option value="all">{t("common.all")}</option>
               {APPLICANT_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {STATUS_LABELS[s]}
+                  {t(`status.${s}`)}
                 </option>
               ))}
             </select>
           </div>
         </div>
       )}
-      {failed && <p className="mb-3 text-sm text-danger">Could not load the list.</p>}
+      {failed && <p className="mb-3 text-sm text-danger">{t("home.loadFailed")}</p>}
       {!hasAny ? (
-        <EmptyState message="No applicants yet. Create the first one.">
+        <EmptyState message={t("home.empty")}>
           <LinkButton href="/applicants/new" variant="primary">
-            New applicant
+            {t("home.new")}
           </LinkButton>
         </EmptyState>
       ) : items.length === 0 ? (
-        <EmptyState message="No applicants match." />
+        <EmptyState message={t("home.noMatch")} />
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 lg:gap-4">
           {items.map((a) => (
@@ -130,14 +128,14 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
       )}
       {totalPages > 1 && (
         <nav
-          aria-label="Pages"
+          aria-label={t("home.pages")}
           className="mt-auto flex flex-wrap items-center justify-center gap-2 pt-6"
         >
           <Button disabled={current <= 1} onClick={() => setPage(1)}>
-            First
+            {t("home.first")}
           </Button>
           <Button disabled={current <= 1} onClick={() => setPage(current - 1)}>
-            Previous
+            {t("home.previous")}
           </Button>
           {pageNumbers(current, totalPages).map((p, i) =>
             p === "gap" ? (
@@ -155,10 +153,10 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
             ),
           )}
           <Button disabled={current >= totalPages} onClick={() => setPage(current + 1)}>
-            Next
+            {t("home.next")}
           </Button>
           <Button disabled={current >= totalPages} onClick={() => setPage(totalPages)}>
-            Last
+            {t("home.last")}
           </Button>
         </nav>
       )}

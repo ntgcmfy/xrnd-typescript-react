@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/error-text";
 import { Field, inputClass } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   type AuthField,
   loginSchema,
@@ -19,6 +20,7 @@ type FieldErrors = Partial<Record<AuthField, string>>;
 // 登録とログインの画面で共通に使うフォーム
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [pending, setPending] = useState(false);
@@ -69,11 +71,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       if (mapped) {
         setFieldErrors({ [mapped.field]: mapped.message });
       } else {
-        setError(
-          mode === "signup"
-            ? "Could not sign up. Check your input."
-            : "The email or password is wrong.",
-        );
+        setError(mode === "signup" ? t("auth.signupFailed") : t("auth.loginFailed"));
       }
       return;
     }
@@ -93,11 +91,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       {mode === "signup" && (
-        <Field label="Name" htmlFor="name" error={fieldErrors.name}>
+        <Field label={t("auth.name")} htmlFor="name" error={fieldErrors.name}>
           <input id="name" name="name" className={inputClass} {...props("name")} />
         </Field>
       )}
-      <Field label="Email" htmlFor="email" error={fieldErrors.email}>
+      <Field label={t("auth.email")} htmlFor="email" error={fieldErrors.email}>
         <input
           id="email"
           name="email"
@@ -108,7 +106,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         />
       </Field>
       <Field
-        label={mode === "signup" ? "Password (at least 8 characters)" : "Password"}
+        label={mode === "signup" ? t("auth.passwordSignup") : t("auth.password")}
         htmlFor="password"
         error={fieldErrors.password}
       >
@@ -122,21 +120,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       </Field>
       {error && <ErrorText>{error}</ErrorText>}
       <Button type="submit" variant="primary" disabled={pending} className="mt-2 w-full">
-        {mode === "signup" ? "Sign up" : "Log in"}
+        {mode === "signup" ? t("auth.signup") : t("auth.login")}
       </Button>
       {mode === "signup" ? (
         <Link
           href="/login"
           className="inline-flex min-h-11 items-center justify-center text-sm text-primary hover:underline"
         >
-          I already have an account
+          {t("auth.haveAccount")}
         </Link>
       ) : (
         <Link
           href="/signup"
           className="inline-flex min-h-11 items-center justify-center text-sm text-primary hover:underline"
         >
-          Create an account
+          {t("auth.createAccount")}
         </Link>
       )}
     </form>

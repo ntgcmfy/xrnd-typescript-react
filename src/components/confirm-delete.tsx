@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/error-text";
+import { useI18n } from "@/lib/i18n/provider";
 
 // 「削除する」→ 同じ画面の中に確認を出す →「はい」で消す（ブラウザの確認のダイアログは使わない）
 // onConfirm が失敗したら（例外を投げたら）、確認を出したままエラーを出す
 // popup: 確認を画面の中央のポップアップで出す（まわりのレイアウトを動かさない）
 export function ConfirmDelete({
   message,
-  label = "Delete",
+  label,
   popup = false,
   onConfirm,
 }: {
@@ -18,6 +19,7 @@ export function ConfirmDelete({
   popup?: boolean;
   onConfirm: () => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -36,7 +38,7 @@ export function ConfirmDelete({
 
   const trigger = (
     <Button variant="danger" onClick={() => setAsking(true)}>
-      {label}
+      {label ?? t("common.delete")}
     </Button>
   );
   if (!asking) return trigger;
@@ -45,7 +47,7 @@ export function ConfirmDelete({
     <div
       role="alertdialog"
       aria-modal={popup || undefined}
-      aria-label="Confirm delete"
+      aria-label={t("common.confirmDelete")}
       className={
         popup
           ? "flex w-full max-w-sm flex-col gap-3 rounded-lg border border-red-200 bg-white p-5 shadow-lg"
@@ -53,7 +55,7 @@ export function ConfirmDelete({
       }
     >
       <p className="text-sm font-semibold text-red-800">{message}</p>
-      {failed && <ErrorText>Could not delete. Please try again.</ErrorText>}
+      {failed && <ErrorText>{t("common.deleteFailed")}</ErrorText>}
       <div className="flex gap-2">
         <Button
           variant="danger"
@@ -71,7 +73,7 @@ export function ConfirmDelete({
             }
           }}
         >
-          Yes
+          {t("common.yes")}
         </Button>
         {/* 間違えて消さないように、いいえを先に選んでおく */}
         <Button
@@ -82,7 +84,7 @@ export function ConfirmDelete({
           }}
           disabled={pending}
         >
-          No
+          {t("common.no")}
         </Button>
       </div>
     </div>
