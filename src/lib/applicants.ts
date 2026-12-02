@@ -49,6 +49,18 @@ export function createApplicant(userId: string, input: ApplicantInput) {
 }
 
 // null when the applicant does not exist or belongs to someone else
+export async function updateApplicantStatus(userId: string, id: number, status: ApplicantStatus) {
+  const { count } = await prisma.applicant.updateMany({ where: { id, userId }, data: { status } });
+  if (count === 0) return null;
+  return prisma.applicant.findFirst({ where: { id, userId } });
+}
+
+export async function applicantExists(userId: string, id: number) {
+  const found = await prisma.applicant.findFirst({ where: { id, userId }, select: { id: true } });
+  return found !== null;
+}
+
+// null when the applicant does not exist or belongs to someone else
 export async function getApplicantWithInterviews(userId: string, id: number) {
   const applicant = await prisma.applicant.findFirst({ where: { id, userId } });
   if (!applicant) return null;
@@ -105,6 +117,44 @@ export async function createInterview(userId: string, applicantId: number, input
       interviewDate: new Date(input.interviewDate),
     },
   });
+}
+
+// null when the applicant does not exist or belongs to someone else
+export async function updateApplicant(userId: string, id: number, input: ApplicantInput) {
+  const { count } = await prisma.applicant.updateMany({ where: { id, userId }, data: input });
+  if (count === 0) return null;
+  return prisma.applicant.findFirst({ where: { id, userId } });
+}
+
+// Interviews and sheets go with it (onDelete: Cascade). false when not found / not yours.
+export async function deleteApplicant(userId: string, id: number) {
+  const { count } = await prisma.applicant.deleteMany({ where: { id, userId } });
+  return count > 0;
+}
+
+// The saved evaluation sheet is not touched. null when not found / not yours.
+export async function updateInterview(userId: string, id: number, input: InterviewInput) {
+  const { count } = await prisma.interview.updateMany({
+    where: { id, applicant: { userId } },
+    data: {
+      interviewer: input.interviewer,
+      notes: input.notes,
+      interviewDate: new Date(input.interviewDate),
+    },
+  });
+  if (count === 0) return null;
+  return prisma.interview.findFirst({ where: { id, applicant: { userId } } });
+}
+
+// Its sheet goes with it (onDelete: Cascade). null when not found / not yours, else the applicant id.
+export async function deleteInterview(userId: string, id: number) {
+  const found = await prisma.interview.findFirst({
+    where: { id, applicant: { userId } },
+    select: { applicantId: true },
+  });
+  if (!found) return null;
+  await prisma.interview.deleteMany({ where: { id, applicant: { userId } } });
+  return found.applicantId;
 }
 
 export async function getInterview(userId: string, id: number) {

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 // One small tinted badge for every status-like label. The text always names the state.
 export type BadgeTone = "teal" | "ai" | "green" | "amber" | "rose" | "slate";
 
-const tones: Record<BadgeTone, string> = {
+export const tones: Record<BadgeTone, string> = {
   teal: "bg-primary-soft text-primary ring-primary/20",
   ai: "bg-ai-soft text-ai ring-ai/25",
   green: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
