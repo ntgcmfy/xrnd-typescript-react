@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizeSearch, PAGE_SIZE, totalPagesFor } from "@/lib/paging";
 import { prisma } from "@/lib/prisma";
 import type { ApplicantInput } from "@/lib/validation/applicant";
 import type { InterviewInput } from "@/lib/validation/interview";
@@ -10,12 +11,19 @@ export function parseId(value: string): number | null {
   return id > 0 ? id : null;
 }
 
-export function listApplicants(userId: string) {
-  return prisma.applicant.findMany({
+// One page of the user's applicants, newest first. q: partial, case-insensitive, spaces ignored.
+export async function listApplicants(userId: string, q = "", page = 1) {
+  const all = await prisma.applicant.findMany({
     where: { userId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { id: true, name: true, position: true, status: true },
   });
+  const needle = normalizeSearch(q);
+  const matched = needle ? all.filter((a) => normalizeSearch(a.name).includes(needle)) : all;
+  const totalPages = totalPagesFor(matched.length);
+  const current = Math.min(Math.max(1, page), totalPages);
+  const items = matched.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  return { items, page: current, totalPages, total: matched.length, hasAny: all.length > 0 };
 }
 
 export function createApplicant(userId: string, input: ApplicantInput) {
