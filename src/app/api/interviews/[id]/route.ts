@@ -39,5 +39,5 @@ export async function DELETE(_request: Request, { params }: RouteContext<"/api/i
   const id = parseId((await params).id);
   const applicantId = id === null ? null : await deleteInterview(user.id, id);
   if (applicantId === null) return Response.json({ error: "Not found" }, { status: 404 });
-  return Response.json({ ok: true, applicantId });
+  return new Response(null, { status: 204 });
 }

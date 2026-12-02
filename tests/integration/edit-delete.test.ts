@@ -120,8 +120,7 @@ describe("edit and delete applicants and interviews", () => {
   it("deletes an interview with its sheet", async () => {
     const { applicant, interview } = await seed();
     const res = await deleteInterview(req("DELETE"), ctx(interview.id));
-    expect(res.status).toBe(200);
-    expect((await res.json()).applicantId).toBe(applicant.id);
+    expect(res.status).toBe(204);
     expect(await prisma.interview.count({ where: { id: interview.id } })).toBe(0);
     expect(await prisma.evaluation.count({ where: { interviewId: interview.id } })).toBe(0);
     expect(await prisma.applicant.count({ where: { id: applicant.id } })).toBe(1);
@@ -130,7 +129,7 @@ describe("edit and delete applicants and interviews", () => {
   it("deletes an applicant with its interviews and sheets", async () => {
     const { applicant, interview } = await seed();
     const res = await deleteApplicant(req("DELETE"), ctx(applicant.id));
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(204);
     expect(await prisma.applicant.count({ where: { id: applicant.id } })).toBe(0);
     expect(await prisma.interview.count({ where: { id: interview.id } })).toBe(0);
     expect(await prisma.evaluation.count({ where: { interviewId: interview.id } })).toBe(0);
