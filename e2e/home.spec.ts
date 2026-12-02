@@ -59,9 +59,35 @@ test("signs up, adds an applicant and an interview, creates an AI draft, and log
   await expect(page.getByText(check.sentence)).toBeVisible();
   await expect(page.getByText(check.reason)).toBeVisible();
 
+  // Save, reload, and the saved sheet is the same
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(mockDraftOutput.summary);
+  await expect(page.locator("#recommendation")).toHaveValue(mockDraftOutput.recommendation);
+  await expect(page.getByRole("button", { name: "Delete sheet" })).toBeVisible();
+
   await page.getByRole("link", { name: "Back to applicant" }).click();
   await expect(page.getByText(interviewer)).toBeVisible();
-  await expect(page.getByText("Not evaluated")).toBeVisible();
+  await expect(page.getByText("Evaluated", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Save evaluations of at least 2 interviews to compare them."),
+  ).toBeVisible();
+
+  // A second saved sheet shows the comparison table
+  await page.getByRole("link", { name: "New interview" }).first().click();
+  await page.getByLabel("Interviewer").fill(interviewer);
+  await page.getByLabel("Notes").fill(notes);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page).toHaveURL(/\/interviews\/\d+\/evaluation$/);
+  await page.getByRole("button", { name: "AI draft" }).click();
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(mockDraftOutput.summary);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to applicant" }).click();
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.getByText("Recommendation").first()).toBeVisible();
 
   await page.goto("/");
   await expect(page.getByText(applicantName)).toBeVisible();
