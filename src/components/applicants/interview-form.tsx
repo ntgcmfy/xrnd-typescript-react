@@ -3,21 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, LinkButton } from "@/components/ui/button";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { ErrorText } from "@/components/ui/error-text";
 import { Field, inputClass } from "@/components/ui/field";
 import { fieldErrors } from "@/lib/validation/applicant";
 import { NOTES_MAX, interviewSchema } from "@/lib/validation/interview";
 
-// Create form for an interview (edit mode comes in Task 4)
+// Create form for an interview; with `initial` it edits that interview (and can delete it)
 export function InterviewForm({
   applicantId,
   defaultDate,
+  initial,
 }: {
   applicantId: number;
   defaultDate: string;
+  initial?: { id: number; interviewDate: string; interviewer: string; notes: string };
 }) {
   const router = useRouter();
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -45,11 +48,14 @@ export function InterviewForm({
     setErrors({});
     setPending(true);
     try {
-      const response = await fetch(`/api/applicants/${applicantId}/interviews`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
+      const response = await fetch(
+        initial ? `/api/interviews/${initial.id}` : `/api/applicants/${applicantId}/interviews`,
+        {
+          method: initial ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+        },
+      );
       if (response.status === 400) {
         const body = await response.json();
         setErrors(body.errors ?? {});
@@ -62,7 +68,9 @@ export function InterviewForm({
         return;
       }
       const interview = await response.json();
-      router.push(`/interviews/${interview.id}/evaluation`);
+      router.push(
+        initial ? `/applicants/${applicantId}` : `/interviews/${interview.id}/evaluation`,
+      );
       router.refresh();
     } catch {
       setFormError("Could not save. Please try again.");
@@ -77,7 +85,7 @@ export function InterviewForm({
           id="interviewDate"
           name="interviewDate"
           type="date"
-          defaultValue={defaultDate}
+          defaultValue={initial?.interviewDate ?? defaultDate}
           className={inputClass}
           aria-invalid={!!errors.interviewDate}
           aria-describedby={errors.interviewDate ? "interviewDate-error" : undefined}
@@ -87,6 +95,7 @@ export function InterviewForm({
         <input
           id="interviewer"
           name="interviewer"
+          defaultValue={initial?.interviewer}
           className={inputClass}
           aria-invalid={!!errors.interviewer}
           aria-describedby={errors.interviewer ? "interviewer-error" : undefined}
@@ -116,6 +125,17 @@ export function InterviewForm({
           Save
         </Button>
         <LinkButton href={`/applicants/${applicantId}`}>Cancel</LinkButton>
+        {initial && (
+          <ConfirmDelete
+            message="Delete this?"
+            onConfirm={async () => {
+              const response = await fetch(`/api/interviews/${initial.id}`, { method: "DELETE" });
+              if (!response.ok) throw new Error(`delete failed: ${response.status}`);
+              router.push(`/applicants/${applicantId}`);
+              router.refresh();
+            }}
+          />
+        )}
       </div>
     </form>
   );

@@ -3,7 +3,7 @@ import { ComparisonTable } from "@/components/evaluation/comparison-table";
 import { StatusSelect } from "@/components/applicants/status-select";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
-import { Card, CardLink } from "@/components/ui/card";
+import { Card, CardLink, cardSurface } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { getApplicantWithInterviews, parseId } from "@/lib/applicants";
@@ -26,6 +26,7 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
           <StatusSelect applicantId={applicant.id} status={applicant.status} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
+          <LinkButton href={`/applicants/${applicant.id}/edit`}>Edit</LinkButton>
           <LinkButton href="/">Back to list</LinkButton>
         </div>
       </Card>
@@ -42,9 +43,13 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
         ) : (
           <ul className="grid gap-3 md:grid-cols-2 lg:gap-4">
             {interviews.map((i) => (
-              <li key={i.id}>
+              <li
+                key={i.id}
+                className={`${cardSurface} flex flex-col gap-3 p-4 transition-shadow hover:shadow-card-hover sm:px-5 lg:p-5`}
+              >
                 <CardLink
                   href={`/interviews/${i.id}/evaluation`}
+                  bare
                   className="flex items-center gap-3"
                 >
                   <div className="min-w-0 flex-1">
@@ -55,6 +60,9 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
                     {i.hasEvaluation ? "Evaluated" : "Not evaluated"}
                   </Badge>
                 </CardLink>
+                <div>
+                  <LinkButton href={`/interviews/${i.id}/edit`}>Edit notes</LinkButton>
+                </div>
               </li>
             ))}
           </ul>

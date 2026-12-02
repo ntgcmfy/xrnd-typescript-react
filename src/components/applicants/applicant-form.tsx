@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, LinkButton } from "@/components/ui/button";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { ErrorText } from "@/components/ui/error-text";
 import { Field, inputClass } from "@/components/ui/field";
 import {
@@ -12,8 +13,12 @@ import {
   fieldErrors,
 } from "@/lib/validation/applicant";
 
-// Create form for an applicant (edit mode comes in Task 4)
-export function ApplicantForm() {
+// Create form for an applicant; with `initial` it edits that applicant (and can delete it)
+export function ApplicantForm({
+  initial,
+}: {
+  initial?: { id: number; name: string; position: string; status: string };
+}) {
   const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -36,8 +41,8 @@ export function ApplicantForm() {
     setErrors({});
     setPending(true);
     try {
-      const response = await fetch("/api/applicants", {
-        method: "POST",
+      const response = await fetch(initial ? `/api/applicants/${initial.id}` : "/api/applicants", {
+        method: initial ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
@@ -67,6 +72,7 @@ export function ApplicantForm() {
         <input
           id="name"
           name="name"
+          defaultValue={initial?.name}
           className={inputClass}
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
@@ -76,13 +82,19 @@ export function ApplicantForm() {
         <input
           id="position"
           name="position"
+          defaultValue={initial?.position}
           className={inputClass}
           aria-invalid={!!errors.position}
           aria-describedby={errors.position ? "position-error" : undefined}
         />
       </Field>
       <Field label="Status" htmlFor="status" error={errors.status}>
-        <select id="status" name="status" defaultValue="inProgress" className={inputClass}>
+        <select
+          id="status"
+          name="status"
+          defaultValue={initial?.status ?? "inProgress"}
+          className={inputClass}
+        >
           {APPLICANT_STATUSES.map((s) => (
             <option key={s} value={s}>
               {STATUS_LABELS[s]}
@@ -95,7 +107,18 @@ export function ApplicantForm() {
         <Button type="submit" variant="primary" disabled={pending}>
           Save
         </Button>
-        <LinkButton href="/">Cancel</LinkButton>
+        <LinkButton href={initial ? `/applicants/${initial.id}` : "/"}>Cancel</LinkButton>
+        {initial && (
+          <ConfirmDelete
+            message="Delete this?"
+            onConfirm={async () => {
+              const response = await fetch(`/api/applicants/${initial.id}`, { method: "DELETE" });
+              if (!response.ok) throw new Error(`delete failed: ${response.status}`);
+              router.push("/");
+              router.refresh();
+            }}
+          />
+        )}
       </div>
     </form>
   );
