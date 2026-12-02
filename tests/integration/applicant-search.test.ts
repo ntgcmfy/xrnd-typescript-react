@@ -33,13 +33,13 @@ describe("applicant search and paging", () => {
     await prisma.user.deleteMany({ where: { id: { in: [userA.id, userB.id] } } });
   });
 
-  it("pages 10 at a time", async () => {
+  it("pages 8 at a time", async () => {
     const p1 = await list("");
-    expect(p1).toMatchObject({ page: 1, totalPages: 5, total: 46 });
-    expect(p1.items).toHaveLength(10);
+    expect(p1).toMatchObject({ page: 1, totalPages: 6, total: 46 });
+    expect(p1.items).toHaveLength(8);
     expect(p1.items[0].name).toBe("Yamada Taro");
-    expect((await list("?page=5")).items).toHaveLength(6);
-    expect((await list("?page=99")).page).toBe(5);
+    expect((await list("?page=6")).items).toHaveLength(6);
+    expect((await list("?page=99")).page).toBe(6);
     expect((await list("?page=abc")).page).toBe(1);
   });
 
@@ -49,6 +49,27 @@ describe("applicant search and paging", () => {
     ]);
     expect((await list("?q=%20%20yamada%20")).total).toBe(1);
     expect((await list("?q=person")).total).toBe(45);
+  });
+
+  it("filters by status; all and unknown values show every status", async () => {
+    await prisma.applicant.updateMany({
+      where: { userId: userA.id, name: { in: ["Person 01", "Person 02"] } },
+      data: { status: "offer" },
+    });
+    await prisma.applicant.updateMany({
+      where: { userId: userA.id, name: "Yamada Taro" },
+      data: { status: "rejected" },
+    });
+    expect((await list("?status=inProgress")).total).toBe(43);
+    expect((await list("?status=offer")).total).toBe(2);
+    expect((await list("?status=rejected")).items.map((i: { name: string }) => i.name)).toEqual([
+      "Yamada Taro",
+    ]);
+    expect((await list("?status=withdrawn")).total).toBe(0);
+    expect((await list("?status=all")).total).toBe(46);
+    expect((await list("?status=bogus")).total).toBe(46);
+    expect((await list("?status=offer&q=person%2001")).total).toBe(1);
+    expect((await list("?status=rejected&q=person")).total).toBe(0);
   });
 
   it("returns nothing when no name matches", async () => {

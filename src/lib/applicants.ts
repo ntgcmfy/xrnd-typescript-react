@@ -1,6 +1,7 @@
 import "server-only";
 import { normalizeSearch, PAGE_SIZE, totalPagesFor } from "@/lib/paging";
 import { prisma } from "@/lib/prisma";
+import { APPLICANT_STATUSES, type ApplicantStatus } from "@/lib/validation/applicant";
 import type { ApplicantInput } from "@/lib/validation/applicant";
 import type { InterviewInput } from "@/lib/validation/interview";
 
@@ -11,15 +12,29 @@ export function parseId(value: string): number | null {
   return id > 0 ? id : null;
 }
 
+// "all" or one status; anything else counts as "all".
+export function parseStatusFilter(value: string | null | undefined): ApplicantStatus | "all" {
+  return APPLICANT_STATUSES.find((s) => s === value) ?? "all";
+}
+
 // One page of the user's applicants, newest first. q: partial, case-insensitive, spaces ignored.
-export async function listApplicants(userId: string, q = "", page = 1) {
+// status: one status, or "all" (the default of this function; the list screen starts on inProgress).
+export async function listApplicants(
+  userId: string,
+  q = "",
+  page = 1,
+  status: ApplicantStatus | "all" = "all",
+) {
   const all = await prisma.applicant.findMany({
     where: { userId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { id: true, name: true, position: true, status: true },
   });
   const needle = normalizeSearch(q);
-  const matched = needle ? all.filter((a) => normalizeSearch(a.name).includes(needle)) : all;
+  const byStatus = status === "all" ? all : all.filter((a) => a.status === status);
+  const matched = needle
+    ? byStatus.filter((a) => normalizeSearch(a.name).includes(needle))
+    : byStatus;
   const totalPages = totalPagesFor(matched.length);
   const current = Math.min(Math.max(1, page), totalPages);
   const items = matched.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);

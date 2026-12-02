@@ -1,4 +1,4 @@
-import { createApplicant, listApplicants } from "@/lib/applicants";
+import { createApplicant, listApplicants, parseStatusFilter } from "@/lib/applicants";
 import { parsePage } from "@/lib/paging";
 import { getCurrentUser } from "@/lib/session";
 import { applicantSchema, fieldErrors } from "@/lib/validation/applicant";
@@ -13,6 +13,7 @@ export async function GET(request: Request) {
     user.id,
     params.get("q") ?? "",
     parsePage(params.get("page")),
+    parseStatusFilter(params.get("status")),
   );
   return Response.json({ items, page, totalPages, total });
 }
