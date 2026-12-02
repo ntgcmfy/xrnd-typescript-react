@@ -92,7 +92,9 @@ test("signs up, adds an applicant and interviews, creates an AI draft, saves she
   await page.goto("/");
   await expect(page.getByText(applicantName)).toBeVisible();
   await expect(page.getByText("E2E-TEST Engineer")).toBeVisible();
-  await expect(page.getByText("In progress")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: applicantName }).getByText("In progress"),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);

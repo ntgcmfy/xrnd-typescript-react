@@ -49,11 +49,12 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
 ### 3. Applicant list (/)
 
 - Title: Applicants.
-- Top, in this order: the note "Do not enter real personal information." (always visible); a search bar (placeholder "Search by name"); a "New applicant" button (goes to screen 4 in create mode).
-- List: one card per applicant, newest created first, 20 per page. Each card shows name, position and status. Clicking the card opens the applicant detail (screen 5).
-- Below the list, shown only when there is more than one page: "First" and "Last" buttons (go to the first / last page), "Previous" and "Next" buttons, and page number buttons to jump straight to a page. With n pages, the numbers start at the current page, then the next page, then "…", then n-1 and n. On page 1 this is `1 2 … n-1 n`; on page 2 it is `2 3 … n-1 n`. Numbers before the current page are not shown (use First or Previous), and "…" is left out when no page is skipped. The current number is marked and not clickable. "First" and "Previous" are disabled on the first page; "Next" and "Last" are disabled on the last page.
+- Top, in this order: the note "Do not enter real personal information." (always visible); a search bar (placeholder "Search by name") with a status filter beside it; a "New applicant" button (goes to screen 4 in create mode).
+- List: one card per applicant, newest created first, 8 per page. Each card shows name, position and status. Clicking the card opens the applicant detail (screen 5).
+- Below the list, shown only when there is more than one page: "First" and "Last" buttons (go to the first / last page), "Previous" and "Next" buttons, and page number buttons to jump straight to a page. With 4 pages or fewer, every page number is shown (`1 2`, `1 2 3 4`) on every page. With more than 4 pages (n), the numbers start at the current page, then the next page, then "…", then n-1 and n. On page 1 this is `1 2 … n-1 n`; on page 2 it is `2 3 … n-1 n`. With more than 4 pages, numbers before the current page are not shown (use First or Previous), and "…" is left out when no page is skipped. The current number is marked and not clickable. "First" and "Previous" are disabled on the first page; "Next" and "Last" are disabled on the last page.
 - Search: matches applicants whose name contains the typed text; partial match; upper and lower case are the same; leading and trailing spaces are ignored. The list updates while typing, 300 ms after the last key. A search starts again at page 1. The search never shows other users' applicants.
-- When the user has no applicants: the message "No applicants yet. Create the first one." When the search finds nothing: "No applicants match."
+- Status filter: a select beside the search bar with "All", "In progress", "Offer", "Rejected" and "Withdrawn". The default is "In progress". Changing it updates the list and starts again at page 1. It works together with the name search and paging, and never shows other users' applicants.
+- When the user has no applicants: the message "No applicants yet. Create the first one." When the search or the status filter finds nothing: "No applicants match."
 - The search text stays in the search bar until the user clears it or leaves the screen.
 
 ### 4. Applicant create/edit (/applicants/new and /applicants/[id]/edit)
@@ -127,7 +128,7 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
 - A second AI feature that summarizes all sheets of an applicant
 - Custom evaluation criteria (the 4 criteria are fixed)
 - Sharing applicants between users, and comments from several interviewers on one sheet
-- Filters on the applicant list (only the name search is built)
+- Other filters on the applicant list (only the name search and the status filter are built)
 - Languages other than Japanese and English
 - Translating data the user typed (names, notes, saved sheets stay as typed)
 - Real personal information (only fictional applicants are used)
