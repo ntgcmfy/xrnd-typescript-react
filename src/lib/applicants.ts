@@ -49,6 +49,13 @@ export function createApplicant(userId: string, input: ApplicantInput) {
 }
 
 // null when the applicant does not exist or belongs to someone else
+export async function updateApplicantStatus(userId: string, id: number, status: ApplicantStatus) {
+  const { count } = await prisma.applicant.updateMany({ where: { id, userId }, data: { status } });
+  if (count === 0) return null;
+  return prisma.applicant.findFirst({ where: { id, userId } });
+}
+
+// null when the applicant does not exist or belongs to someone else
 export async function getApplicantWithInterviews(userId: string, id: number) {
   const applicant = await prisma.applicant.findFirst({ where: { id, userId } });
   if (!applicant) return null;

@@ -45,12 +45,13 @@
 
 ## 4. Edit and delete applicants and interviews
 
-- What to do: Add edit modes and Yes / No deletes for applicants and interviews, with cascading deletes.
+- What to do: Add edit modes and Yes / No deletes for applicants and interviews, with cascading deletes, and a quick status change (native select) on the applicant detail.
 - Done when:
   - "Edit" on the applicant detail opens the form filled with saved values; saving goes to the detail and shows the changes; "Cancel" goes back to the detail without saving.
   - "Edit notes" on an interview card or the sheet opens the interview form filled in; saving goes to the applicant detail and the existing evaluation sheet stays as it was.
   - "Delete" asks "Delete this?" (Yes / No); "No" changes nothing; "Yes" on an interview deletes it and its sheet and goes to the applicant detail; "Yes" on an applicant deletes it, its interviews and sheets and goes to the list.
   - If notes are edited, evidence quotes that no longer match are not highlighted.
+  - On the applicant detail, the status is a dropdown (In progress / Offer / Rejected / Withdrawn); choosing one saves it at once, shows the new status, and it is kept after reload and shown in the list; a failed save shows one fixed error and keeps the old status.
   - Editing or deleting another user's item shows the not-found screen.
   - The project's check command (`npm run check`) passes
 - Tables / APIs / screens: PATCH/DELETE /api/applicants/[id], PATCH/DELETE /api/interviews/[id]; screens 4 (edit), 6 (edit)

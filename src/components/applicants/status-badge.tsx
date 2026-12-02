@@ -1,7 +1,7 @@
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { STATUS_LABELS, type ApplicantStatus } from "@/lib/validation/applicant";
 
-const TONES: Record<ApplicantStatus, BadgeTone> = {
+export const TONES: Record<ApplicantStatus, BadgeTone> = {
   inProgress: "teal",
   offer: "green",
   rejected: "rose",

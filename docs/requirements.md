@@ -69,7 +69,7 @@ The 4 statuses, in this order, are: in progress (選考中), offer (内定), rej
 ### 5. Applicant detail (/applicants/[id])
 
 - Title: the applicant's name.
-- Top card: position, status, and the buttons "Edit" (screen 4 edit mode) and "Back to list".
+- Top card: position, status, and the buttons "Edit" (screen 4 edit mode) and "Back to list". The status is a dropdown (native select styled like the status badge) with In progress / Offer / Rejected / Withdrawn; choosing one saves it at once and shows the new status. If saving fails, one fixed error message is shown and the old status stays.
 - Interviews section: the heading "Interviews" and a "New interview" button (screen 6 in create mode). One card per interview, newest interview date first, showing date, interviewer name, and a label "Evaluated" or "Not evaluated". Clicking the card opens the evaluation sheet (screen 7). Each card also has an "Edit notes" link to screen 6 in edit mode. With no interviews: "No interviews yet."
 - Comparison section: the heading "Compare evaluations". It shows a table only when at least 2 interviews have a saved evaluation; otherwise the text "Save evaluations of at least 2 interviews to compare them."
 - The table has one column per evaluated interview (header: date and interviewer name; oldest on the left) and these rows: one row per criterion showing the score (1–5), then "Recommendation" (advance / hold / reject), then "Summary" (the one-line summary). On a narrow screen the table scrolls sideways.

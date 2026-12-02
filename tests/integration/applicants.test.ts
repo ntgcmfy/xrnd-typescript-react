@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 vi.mock("@/lib/session", () => ({ getCurrentUser: vi.fn() }));
 
 import { GET as getApplicants, POST as postApplicant } from "@/app/api/applicants/route";
-import { GET as getApplicant } from "@/app/api/applicants/[id]/route";
+import { GET as getApplicant, PATCH as patchApplicant } from "@/app/api/applicants/[id]/route";
 import { POST as postInterview } from "@/app/api/applicants/[id]/interviews/route";
 import { GET as getInterview } from "@/app/api/interviews/[id]/route";
 import { prisma } from "@/lib/prisma";
@@ -133,6 +133,38 @@ describe("applicants and interviews API", () => {
       ctx(applicant.id),
     );
     expect(res.status).toBe(404);
+  });
+
+  it("changes the status with PATCH", async () => {
+    const created = await (await postApplicant(json({ name: "St", position: "PM" }))).json();
+    const patch = (body: unknown) =>
+      new Request("http://localhost/api", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const ok = await patchApplicant(patch({ status: "offer" }), ctx(created.id));
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).status).toBe("offer");
+    const detail = await (await getApplicant(new Request("http://x"), ctx(created.id))).json();
+    expect(detail.applicant.status).toBe("offer");
+
+    const bad = await patchApplicant(patch({ status: "hired" }), ctx(created.id));
+    expect(bad.status).toBe(400);
+    expect(Object.keys((await bad.json()).errors)).toEqual(["status"]);
+
+    as(userB);
+    expect((await patchApplicant(patch({ status: "rejected" }), ctx(created.id))).status).toBe(404);
+    expect((await patchApplicant(patch({ status: "bad" }), ctx(created.id))).status).toBe(404);
+    expect((await patchApplicant(patch({ status: "offer" }), ctx("abc"))).status).toBe(404);
+
+    as(null);
+    expect((await patchApplicant(patch({ status: "offer" }), ctx(created.id))).status).toBe(401);
+
+    as(userA);
+    const after = await (await getApplicant(new Request("http://x"), ctx(created.id))).json();
+    expect(after.applicant.status).toBe("offer");
   });
 
   it("returns 404 for a bad id", async () => {

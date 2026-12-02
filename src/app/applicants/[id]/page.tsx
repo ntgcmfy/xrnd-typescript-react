@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ComparisonTable } from "@/components/evaluation/comparison-table";
-import { StatusBadge } from "@/components/applicants/status-badge";
+import { StatusSelect } from "@/components/applicants/status-select";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card, CardLink } from "@/components/ui/card";
@@ -23,7 +23,7 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-base text-slate-700">Position: {applicant.position}</p>
-          <StatusBadge status={applicant.status} />
+          <StatusSelect applicantId={applicant.id} status={applicant.status} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <LinkButton href="/">Back to list</LinkButton>

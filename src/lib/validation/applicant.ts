@@ -23,6 +23,10 @@ export const applicantSchema = z.object({
   status: z.enum(APPLICANT_STATUSES, { error: "Choose a status." }).default("inProgress"),
 });
 
+export const applicantStatusSchema = z.object({
+  status: z.enum(APPLICANT_STATUSES, { error: "Choose a status." }),
+});
+
 export type ApplicantInput = z.infer<typeof applicantSchema>;
 
 // Turn a zod error into { field: first message }
