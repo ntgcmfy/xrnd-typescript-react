@@ -37,7 +37,10 @@ export async function listApplicants(
     : byStatus;
   const totalPages = totalPagesFor(matched.length);
   const current = Math.min(Math.max(1, page), totalPages);
-  const items = matched.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  // the status column only ever holds one of APPLICANT_STATUSES
+  const items = matched
+    .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+    .map((a) => ({ ...a, status: a.status as ApplicantStatus }));
   return { items, page: current, totalPages, total: matched.length, hasAny: all.length > 0 };
 }
 
