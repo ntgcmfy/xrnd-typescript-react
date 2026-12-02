@@ -45,6 +45,16 @@ export function SearchIcon({ className = "size-10" }: { className?: string }) {
   );
 }
 
+// Show / hide a place in the text: an eye
+export function EyeIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <Svg className={className}>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </Svg>
+  );
+}
+
 export function SpinnerIcon({ className = "size-5" }: { className?: string }) {
   return (
     <Svg className={`${className} animate-spin motion-reduce:animate-none`}>

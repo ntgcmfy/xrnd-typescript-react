@@ -99,7 +99,32 @@ model Interview {
   notes         String
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  evaluation    Evaluation?
 
   @@index([applicantId, interviewDate])
   @@map("interview")
+}
+
+model Evaluation {
+  id                    Int       @id @default(autoincrement())
+  interviewId           Int       @unique
+  interview             Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  communicationScore    Int
+  communicationComment  String
+  skillsScore           Int
+  skillsComment         String
+  problemSolvingScore   Int
+  problemSolvingComment String
+  motivationScore       Int
+  motivationComment     String
+  strengths             String?
+  concerns              String?
+  recommendation        String
+  summary               String
+  evidence              String
+  checkResults          String
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("evaluation")
 }

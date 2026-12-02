@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { mockDraftOutput } from "../src/lib/ai/mocks/draft-evaluation";
 
-// The one flow shown in the presentation: sign up -> add an applicant and an interview -> lists -> log out
-test("signs up, adds an applicant and an interview, and logs out", async ({ page }) => {
+// The one flow shown in the presentation: sign up, add an applicant and an interview, AI draft, lists, log out
+test("signs up, adds an applicant and an interview, creates an AI draft, and logs out", async ({ page }) => {
   const stamp = Date.now();
   const applicantName = `E2E-TEST Applicant ${stamp}`;
   const interviewer = "E2E-TEST Interviewer";
@@ -36,6 +37,28 @@ test("signs up, adds an applicant and an interview, and logs out", async ({ page
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(page).toHaveURL(/\/interviews\/\d+\/evaluation$/);
+
+  // AI draft (AI_MOCK=true): the screen shows the fixed sheet of src/lib/ai/mocks/draft-evaluation.ts
+  await expect(page.getByText("Press AI draft to create a sheet.")).toBeVisible();
+  await page.getByRole("button", { name: "AI draft" }).click();
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(
+    mockDraftOutput.summary,
+  );
+  const criteriaIds = ["communication", "skills", "problemSolving", "motivation"];
+  for (const [index, id] of criteriaIds.entries()) {
+    const expected = mockDraftOutput.criteria[index];
+    await expect(page.locator(`#${id}-score`)).toHaveValue(String(expected.score));
+    await expect(page.locator(`#${id}-comment`)).toHaveValue(expected.comment);
+  }
+  await expect(page.locator("#strengths")).toHaveValue(mockDraftOutput.strengths.join("\n"));
+  await expect(page.locator("#concerns")).toHaveValue(mockDraftOutput.concerns.join("\n"));
+  await expect(page.locator("#recommendation")).toHaveValue(mockDraftOutput.recommendation);
+  await expect(page.getByText("This is only a draft. The final decision is yours.")).toBeVisible();
+  const check = mockDraftOutput.checks[0];
+  await expect(page.getByText("Personality judgment")).toBeVisible();
+  await expect(page.getByText(check.sentence)).toBeVisible();
+  await expect(page.getByText(check.reason)).toBeVisible();
+
   await page.getByRole("link", { name: "Back to applicant" }).click();
   await expect(page.getByText(interviewer)).toBeVisible();
   await expect(page.getByText("Not evaluated")).toBeVisible();

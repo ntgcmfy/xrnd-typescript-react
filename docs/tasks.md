@@ -24,7 +24,7 @@
   - If the form already has content, pressing "AI draft" first asks "Replace the current content with a new draft?" (Yes / No); "No" changes nothing.
   - Pressing "AI draft" with empty notes shows an error and does nothing; an AI failure or timeout shows one fixed error message and keeps the form.
   - "Show evidence" highlights only that criterion's quotes in yellow, centers the first quote in the notes box (only the box scrolls), and changes to "Hide evidence"; pressing another criterion switches the highlight; a criterion without findable evidence has a disabled button and "No evidence found".
-  - A quote not found in the notes is not highlighted and appears as "Not in the notes" in the check results; personality judgments are flagged; with nothing to flag, "Nothing to flag." is shown.
+  - A quote not found in the notes is removed and not highlighted; personality judgments are flagged; with nothing to flag, "Nothing to flag." is shown.
   - A criterion the notes do not cover comes back with an empty score and no quotes (its "Show evidence" is disabled); the draft request sends `language: "en"`.
   - The project's check command (`npm run check`) passes, with no real OpenAI call in tests
 - Tables / APIs / screens: Evaluation; GET /api/interviews/[id]/evaluation, POST /api/interviews/[id]/evaluation/draft; screen 7 (without save)

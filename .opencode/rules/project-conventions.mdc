@@ -60,7 +60,7 @@ alwaysApply: false
 ## AI output verification
 
 - After `responses.parse`, run a pure function in `src/lib/ai/` that checks the result against `docs/design.md`: 4 criteria in the fixed order, score 1–5 or null, comment at most 80 characters, summary at most 120, recommendation one of advance / hold / reject.
-- The same function removes every evidence quote that is not found word for word in the notes and adds a `notInNotes` item to `checkResults`. This is not a failure.
+- The same function removes every evidence quote that is not found in the notes (same words; upper/lower case and end punctuation are ignored). Nothing is added to `checkResults`. This is not a failure.
 - A broken rule throws the AI module's own error class, which the route handler turns into 502.
 - Unit-test this function with fake AI output. Do not call OpenAI in the test.
 - Always call OpenAI with `store: false` and a 60 second timeout, and do not retry automatically.
