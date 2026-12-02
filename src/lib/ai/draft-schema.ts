@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+const criterionSchema = z.object({
+  score: z.number().int().nullable(),
+  comment: z.string(),
+  evidence: z.array(z.string()),
+});
+
 // Shape asked from OpenAI (Structured Outputs, strict). Limits are checked afterwards by verifyDraft.
 // "checks" comes first on purpose: the model scans the notes for impressions before it scores.
 export const aiDraftSchema = z.object({
@@ -10,13 +16,12 @@ export const aiDraftSchema = z.object({
       reason: z.string(),
     }),
   ),
-  criteria: z.array(
-    z.object({
-      score: z.number().int().nullable(),
-      comment: z.string(),
-      evidence: z.array(z.string()),
-    }),
-  ),
+  criteria: z.object({
+    communication: criterionSchema,
+    skills: criterionSchema,
+    problemSolving: criterionSchema,
+    motivation: criterionSchema,
+  }),
   strengths: z.array(z.string()).describe("At most 5 short items"),
   concerns: z.array(z.string()).describe("At most 5 short items"),
   recommendation: z.string(),

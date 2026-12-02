@@ -56,9 +56,9 @@ test("signs up, adds an applicant and interviews, creates an AI draft, saves she
   await expect(page.getByText("Press AI draft to create a sheet.")).toBeVisible();
   await page.getByRole("button", { name: "AI draft" }).click();
   await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(mockDraftOutput.summary);
-  const criteriaIds = ["communication", "skills", "problemSolving", "motivation"];
-  for (const [index, id] of criteriaIds.entries()) {
-    const expected = mockDraftOutput.criteria[index];
+  const criteriaIds = ["communication", "skills", "problemSolving", "motivation"] as const;
+  for (const id of criteriaIds) {
+    const expected = mockDraftOutput.criteria[id];
     await expect(page.locator(`#${id}-score`)).toHaveValue(String(expected.score));
     await expect(page.locator(`#${id}-comment`)).toHaveValue(expected.comment);
   }

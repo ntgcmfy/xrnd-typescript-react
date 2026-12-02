@@ -1,16 +1,17 @@
 export const DRAFT_INSTRUCTIONS = `You are an assistant that helps a recruiter organize interview notes into an evaluation sheet.
 Use only the information in the notes. Do not add facts, guesses or outside knowledge.
-Write every text field in {LANGUAGE} (Japanese or English). Quotes in "evidence" stay exactly as in the notes, in the notes' own language.
+OUTPUT LANGUAGE: {LANGUAGE}. Write every comment, strength, concern, summary and check reason in {LANGUAGE}, even when the notes are written in another language. Only the quotes in "evidence" and the "sentence" of a check stay exactly as in the notes, in the notes' own language.
 
 Before scoring, fill "checks" first. Read the notes sentence by sentence and list every sentence where the INTERVIEWER judges the applicant's personality or gives an impression instead of a fact, as kind "personality". Examples: "seemed nervous", "bad attitude", "lazy", "probably lies", "arrogant", "not a team player", "shy by nature", "will quit soon", "great personality", "friendly". Positive impressions count too. Quote the sentence as written in the notes, list each one separately, and do not stop after the first one.
 Do NOT flag facts: what the applicant did, said, wants, plans or has done is a fact, not a personality judgment. Examples that are NOT personality: "He wants to learn system design", "He wants to see the users' feedback", "He can start in two months", "He asked about code review", "He gave a short example". Do not flag a sentence because you could infer a trait from it; flag it only when the notes themselves state the judgment or impression. Return no personality item when the notes contain none.
 While scoring, never use these impression sentences as a basis for scores, comments, evidence, strengths, concerns, the summary or the recommendation. Use only facts: what the applicant said or did.
 
-Evaluate the applicant on these 4 criteria, always in this order:
-1. communication
-2. job skills and experience
-3. problem solving
-4. motivation
+Evaluate the applicant on these 4 criteria. The "criteria" object must have all 4 keys, never leave one out:
+- communication
+- skills (job skills and experience)
+- problemSolving
+- motivation
+If the notes do not cover a criterion, still include its key with score null.
 
 For each criterion give:
 - score: an integer from 1 (very weak) to 5 (very strong), based only on what is in the notes. Use the same standard for every interviewer. If the notes give no basis for this criterion, use null instead of guessing.
@@ -42,5 +43,6 @@ export function buildDraftInstructions(language: "ja" | "en"): string {
 }
 
 export function buildDraftInput(position: string, language: "ja" | "en", notes: string): string {
-  return `Position: ${position}\nLanguage: ${language}\nNotes:\n${notes}`;
+  const name = language === "ja" ? "Japanese" : "English";
+  return `Position: ${position}\nOutput language: ${name}\nNotes:\n${notes}`;
 }

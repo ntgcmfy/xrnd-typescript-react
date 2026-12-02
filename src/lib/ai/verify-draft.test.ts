@@ -7,12 +7,12 @@ const notes = "I handled about 30 accounts. I like your product.\nSeemed nervous
 
 function output(overrides: Partial<AiDraftOutput> = {}): AiDraftOutput {
   return {
-    criteria: [
-      { score: 4, comment: "Clear.", evidence: ["I handled about 30 accounts"] },
-      { score: 3, comment: "Okay.", evidence: [] },
-      { score: null, comment: "Not covered.", evidence: [] },
-      { score: 5, comment: "Strong.", evidence: ["I like your product"] },
-    ],
+    criteria: {
+      communication: { score: 4, comment: "Clear.", evidence: ["I handled about 30 accounts"] },
+      skills: { score: 3, comment: "Okay.", evidence: [] },
+      problemSolving: { score: null, comment: "Not covered.", evidence: [] },
+      motivation: { score: 5, comment: "Strong.", evidence: ["I like your product"] },
+    },
     strengths: ["One", "Two"],
     concerns: [],
     recommendation: "advance",
@@ -25,12 +25,12 @@ function output(overrides: Partial<AiDraftOutput> = {}): AiDraftOutput {
 describe("verifyDraft quote matching", () => {
   function withQuote(quote: string): AiDraftOutput {
     return output({
-      criteria: [
-        { score: 4, comment: "Clear.", evidence: [quote] },
-        { score: 3, comment: "Okay.", evidence: [] },
-        { score: null, comment: "Not covered.", evidence: [] },
-        { score: 5, comment: "Strong.", evidence: [] },
-      ],
+      criteria: {
+        communication: { score: 4, comment: "Clear.", evidence: [quote] },
+        skills: { score: 3, comment: "Okay.", evidence: [] },
+        problemSolving: { score: null, comment: "Not covered.", evidence: [] },
+        motivation: { score: 5, comment: "Strong.", evidence: [] },
+      },
       checks: [],
     });
   }
@@ -85,12 +85,16 @@ describe("verifyDraft", () => {
   it("removes quotes not found in the notes without reporting them", () => {
     const result = verifyDraft(
       output({
-        criteria: [
-          { score: 4, comment: "a", evidence: ["I handled 30 accounts", "I like your product"] },
-          { score: 3, comment: "b", evidence: [] },
-          { score: 3, comment: "c", evidence: [] },
-          { score: 3, comment: "d", evidence: [] },
-        ],
+        criteria: {
+          communication: {
+            score: 4,
+            comment: "a",
+            evidence: ["I handled 30 accounts", "I like your product"],
+          },
+          skills: { score: 3, comment: "b", evidence: [] },
+          problemSolving: { score: 3, comment: "c", evidence: [] },
+          motivation: { score: 3, comment: "d", evidence: [] },
+        },
         checks: [],
       }),
       notes,
@@ -101,7 +105,7 @@ describe("verifyDraft", () => {
 
   it("drops quotes of a criterion with a null score", () => {
     const base = output();
-    base.criteria[2] = { score: null, comment: "x", evidence: ["I like your product"] };
+    base.criteria.problemSolving = { score: null, comment: "x", evidence: ["I like your product"] };
     const result = verifyDraft(base, notes);
     expect(result.evidence.problemSolving).toEqual([]);
   });
@@ -120,7 +124,7 @@ describe("verifyDraft", () => {
   });
 
   it.each([
-    ["not 4 criteria", output({ criteria: output().criteria.slice(0, 3) })],
+    ["missing criterion", withMissingCriterion()],
     ["bad score 0", withScore(0)],
     ["bad score 6", withScore(6)],
     ["fractional score", withScore(2.5)],
@@ -143,12 +147,18 @@ describe("verifyDraft", () => {
 
 function withScore(score: number): AiDraftOutput {
   const base = output();
-  base.criteria[0] = { ...base.criteria[0], score };
+  base.criteria.communication = { ...base.criteria.communication, score };
   return base;
 }
 
 function withComment(comment: string): AiDraftOutput {
   const base = output();
-  base.criteria[0] = { ...base.criteria[0], comment };
+  base.criteria.communication = { ...base.criteria.communication, comment };
   return base;
+}
+
+function withMissingCriterion(): AiDraftOutput {
+  const base = output();
+  const { motivation: _motivation, ...rest } = base.criteria;
+  return { ...base, criteria: rest as AiDraftOutput["criteria"] };
 }

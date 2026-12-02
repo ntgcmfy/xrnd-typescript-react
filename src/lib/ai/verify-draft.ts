@@ -20,9 +20,6 @@ const KIND_MAP = {
 // Pure check of the AI answer against docs/design.md. Throws AiOutputError when a rule is broken.
 // Quotes not found in the notes (same words, ignoring case and end punctuation) are removed without a message (not a failure).
 export function verifyDraft(output: AiDraftOutput, notes: string): DraftResult {
-  if (output.criteria.length !== CRITERIA.length) {
-    throw new AiOutputError("Expected 4 criteria");
-  }
   if (!(RECOMMENDATIONS as readonly string[]).includes(output.recommendation)) {
     throw new AiOutputError("Bad recommendation");
   }
@@ -35,8 +32,9 @@ export function verifyDraft(output: AiDraftOutput, notes: string): DraftResult {
   const evidence = {} as Record<Criterion, string[]>;
   const checkResults: CheckResult[] = [];
 
-  CRITERIA.forEach((criterion, index) => {
-    const item = output.criteria[index];
+  CRITERIA.forEach((criterion) => {
+    const item = output.criteria[criterion];
+    if (!item) throw new AiOutputError("Missing criterion");
     const score = item.score;
     if (score !== null && !(Number.isInteger(score) && score >= 1 && score <= 5)) {
       throw new AiOutputError("Bad score");
