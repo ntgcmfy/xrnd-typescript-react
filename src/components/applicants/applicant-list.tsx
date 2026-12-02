@@ -13,7 +13,7 @@ import {
   type ApplicantStatus,
 } from "@/lib/validation/applicant";
 
-type Item = { id: number; name: string; position: string; status: string };
+type Item = { id: number; name: string; position: string; status: ApplicantStatus };
 type Data = { items: Item[]; page: number; totalPages: number; total: number };
 
 export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: boolean }) {
@@ -24,15 +24,17 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
   const [data, setData] = useState<Data>(initial);
   const [failed, setFailed] = useState(false);
   const first = useRef(true);
+  const lastQuery = useRef("");
 
   // 300 ms after the last key; a new search starts at page 1
   useEffect(() => {
     const t = setTimeout(() => {
       const trimmed = text.trim();
-      setQuery((old) => {
-        if (old !== trimmed) setPage(1);
-        return trimmed;
-      });
+      if (lastQuery.current !== trimmed) {
+        lastQuery.current = trimmed;
+        setQuery(trimmed);
+        setPage(1);
+      }
     }, 300);
     return () => clearTimeout(t);
   }, [text]);
@@ -50,6 +52,7 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error("failed"))))
       .then((body: Data) => {
         setData(body);
+        setPage(body.page);
         setFailed(false);
       })
       .catch((e) => {
@@ -119,7 +122,7 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
                   <p className="truncate text-lg font-semibold text-ink">{a.name}</p>
                   <p className="truncate text-sm text-slate-600">{a.position}</p>
                 </div>
-                <StatusBadge status={a.status as never} />
+                <StatusBadge status={a.status} />
               </CardLink>
             </li>
           ))}
@@ -128,7 +131,7 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
       {totalPages > 1 && (
         <nav
           aria-label="Pages"
-          className="mt-auto flex flex-wrap pt-6 items-center justify-center gap-2"
+          className="mt-auto flex flex-wrap items-center justify-center gap-2 pt-6"
         >
           <Button disabled={current <= 1} onClick={() => setPage(1)}>
             First
@@ -139,7 +142,7 @@ export function ApplicantList({ initial, hasAny }: { initial: Data; hasAny: bool
           {pageNumbers(current, totalPages).map((p, i) =>
             p === "gap" ? (
               <span key={`gap-${i}`} aria-hidden className="px-1 text-slate-500">
-                â€¦
+                …
               </span>
             ) : p === current ? (
               <Button key={p} variant="primary" aria-current="page" disabled>
