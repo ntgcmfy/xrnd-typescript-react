@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fieldForAuthError, loginSchema, signupSchema } from "@/lib/validation/auth";
+import {
+  fieldForAuthError,
+  loginSchema,
+  messageForAuthError,
+  signupSchema,
+} from "@/lib/validation/auth";
 
 describe("auth validation", () => {
   it.each(["abc", "abc@example", "a b@example.com", "@example.com"])("rejects %s", (email) => {
@@ -21,6 +26,26 @@ describe("auth validation", () => {
     const messages = Object.fromEntries(result.error!.issues.map((i) => [i.path[0], i.message]));
     expect(messages.name).toBeTruthy();
     expect(messages.password).toBe("Password must be at least 8 characters.");
+  });
+
+  it("rejects empty fields", () => {
+    const login = loginSchema.safeParse({ email: "" });
+    expect(login.error?.issues[0].message).toBe("Enter a valid email address.");
+    const signup = signupSchema.safeParse({ name: "", email: "", password: "" });
+    const messages = Object.fromEntries(signup.error!.issues.map((i) => [i.path[0], i.message]));
+    expect(messages.email).toBe("Enter a valid email address.");
+    expect(messages.password).toBe("Password must be at least 8 characters.");
+    expect(messages.name).toBeTruthy();
+  });
+
+  it("maps a used email by its code", () => {
+    for (const code of ["USER_ALREADY_EXISTS", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"]) {
+      expect(messageForAuthError({ code, status: 422 })).toEqual({
+        field: "email",
+        message: "This email is already registered.",
+      });
+    }
+    expect(messageForAuthError({ code: "SOMETHING", message: "does not exist" })).toBeNull();
   });
 
   it("maps Better Auth errors to fields without mistaking a wrong password", () => {

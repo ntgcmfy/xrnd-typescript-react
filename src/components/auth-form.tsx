@@ -9,9 +9,8 @@ import { Field, inputClass } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 import {
   type AuthField,
-  authFieldMessage,
-  fieldForAuthError,
   loginSchema,
+  messageForAuthError,
   signupSchema,
 } from "@/lib/validation/auth";
 
@@ -66,11 +65,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setPending(false);
 
     if (error) {
-      const field = fieldForAuthError(error);
-      if (field) {
-        setFieldErrors({ [field]: authFieldMessage[field] });
-      } else if (mode === "signup" && /exist/i.test(`${error.code} ${error.message}`)) {
-        setFieldErrors({ email: "This email is already registered." });
+      const mapped = messageForAuthError(error);
+      if (mapped) {
+        setFieldErrors({ [mapped.field]: mapped.message });
       } else {
         setError(
           mode === "signup"

@@ -42,6 +42,8 @@ describe("Better Auth validation (server side)", () => {
     expect((await signUp(body)).status).toBe(200);
     const again = await signUp(body);
     expect(again.status).toBeGreaterThanOrEqual(400);
+    const { code } = await again.json();
+    expect(code).toMatch(/^USER_ALREADY_EXISTS/);
     expect(await prisma.user.count({ where: { email } })).toBe(1);
   });
 });

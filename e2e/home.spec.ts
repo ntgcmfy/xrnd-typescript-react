@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { mockDraftOutput } from "../src/lib/ai/mocks/draft-evaluation";
 
 // The one flow shown in the presentation: sign up, add an applicant and an interview, AI draft, lists, log out
-test("signs up, adds an applicant and an interview, creates an AI draft, and logs out", async ({ page }) => {
+test("signs up, adds an applicant and an interview, creates an AI draft, and logs out", async ({
+  page,
+}) => {
   const stamp = Date.now();
   const applicantName = `E2E-TEST Applicant ${stamp}`;
   const interviewer = "E2E-TEST Interviewer";
@@ -41,9 +43,7 @@ test("signs up, adds an applicant and an interview, creates an AI draft, and log
   // AI draft (AI_MOCK=true): the screen shows the fixed sheet of src/lib/ai/mocks/draft-evaluation.ts
   await expect(page.getByText("Press AI draft to create a sheet.")).toBeVisible();
   await page.getByRole("button", { name: "AI draft" }).click();
-  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(
-    mockDraftOutput.summary,
-  );
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(mockDraftOutput.summary);
   const criteriaIds = ["communication", "skills", "problemSolving", "motivation"];
   for (const [index, id] of criteriaIds.entries()) {
     const expected = mockDraftOutput.criteria[index];
