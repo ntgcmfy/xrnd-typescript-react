@@ -8,6 +8,7 @@ export function DeleteApplicantButton({ applicantId }: { applicantId: number }) 
   return (
     <ConfirmDelete
       label="Delete Applicant"
+      popup
       message="Delete this?"
       onConfirm={async () => {
         const response = await fetch(`/api/applicants/${applicantId}`, { method: "DELETE" });
