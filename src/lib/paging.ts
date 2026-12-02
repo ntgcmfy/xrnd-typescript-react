@@ -1,4 +1,4 @@
-export const PAGE_SIZE = 10;
+export const PAGE_SIZE = 8;
 
 // Lower-case and drop all spaces so "ta ro" matches "Taro".
 export function normalizeSearch(text: string): string {
@@ -14,8 +14,9 @@ export function totalPagesFor(total: number): number {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
 
-// Numbers start at the current page: current, current+1, "gap", n-1, n (none before current).
+// Up to 4 pages: every page number. More than 4: start at the current page: current, current+1, "gap", n-1, n (none before current).
 export function pageNumbers(current: number, totalPages: number): (number | "gap")[] {
+  if (totalPages <= 4) return Array.from({ length: totalPages }, (_, i) => i + 1);
   const result: (number | "gap")[] = [];
   const wanted = [current, current + 1, totalPages - 1, totalPages].filter(
     (p) => p >= current && p <= totalPages,
