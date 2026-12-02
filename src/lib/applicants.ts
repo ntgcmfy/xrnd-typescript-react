@@ -1,5 +1,7 @@
 import "server-only";
+import { normalizeSearch, PAGE_SIZE, totalPagesFor } from "@/lib/paging";
 import { prisma } from "@/lib/prisma";
+import { APPLICANT_STATUSES, type ApplicantStatus } from "@/lib/validation/applicant";
 import type { ApplicantInput } from "@/lib/validation/applicant";
 import type { InterviewInput } from "@/lib/validation/interview";
 
@@ -10,12 +12,36 @@ export function parseId(value: string): number | null {
   return id > 0 ? id : null;
 }
 
-export function listApplicants(userId: string) {
-  return prisma.applicant.findMany({
+// "all" or one status; anything else counts as "all".
+export function parseStatusFilter(value: string | null | undefined): ApplicantStatus | "all" {
+  return APPLICANT_STATUSES.find((s) => s === value) ?? "all";
+}
+
+// One page of the user's applicants, newest first. q: partial, case-insensitive, spaces ignored.
+// status: one status, or "all" (the default of this function; the list screen starts on inProgress).
+export async function listApplicants(
+  userId: string,
+  q = "",
+  page = 1,
+  status: ApplicantStatus | "all" = "all",
+) {
+  const all = await prisma.applicant.findMany({
     where: { userId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { id: true, name: true, position: true, status: true },
   });
+  const needle = normalizeSearch(q);
+  const byStatus = status === "all" ? all : all.filter((a) => a.status === status);
+  const matched = needle
+    ? byStatus.filter((a) => normalizeSearch(a.name).includes(needle))
+    : byStatus;
+  const totalPages = totalPagesFor(matched.length);
+  const current = Math.min(Math.max(1, page), totalPages);
+  // the status column only ever holds one of APPLICANT_STATUSES
+  const items = matched
+    .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+    .map((a) => ({ ...a, status: a.status as ApplicantStatus }));
+  return { items, page: current, totalPages, total: matched.length, hasAny: all.length > 0 };
 }
 
 export function createApplicant(userId: string, input: ApplicantInput) {
@@ -29,13 +55,42 @@ export async function getApplicantWithInterviews(userId: string, id: number) {
   const interviews = await prisma.interview.findMany({
     where: { applicantId: id },
     orderBy: [{ interviewDate: "desc" }, { id: "desc" }],
-    select: { id: true, interviewDate: true, interviewer: true },
+    select: {
+      id: true,
+      interviewDate: true,
+      interviewer: true,
+      evaluation: {
+        select: {
+          communicationScore: true,
+          skillsScore: true,
+          problemSolvingScore: true,
+          motivationScore: true,
+          recommendation: true,
+          summary: true,
+        },
+      },
+    },
   });
-  // Evaluations come in Task 2/3; until then every interview is "not evaluated".
+  const comparison = interviews
+    .filter((i) => i.evaluation)
+    .map((i) => ({
+      interviewId: i.id,
+      interviewDate: i.interviewDate,
+      interviewer: i.interviewer,
+      scores: {
+        communication: i.evaluation!.communicationScore,
+        skills: i.evaluation!.skillsScore,
+        problemSolving: i.evaluation!.problemSolvingScore,
+        motivation: i.evaluation!.motivationScore,
+      },
+      recommendation: i.evaluation!.recommendation,
+      summary: i.evaluation!.summary,
+    }))
+    .reverse(); // interviews are newest first; the table is oldest first
   return {
     applicant,
-    interviews: interviews.map((i) => ({ ...i, hasEvaluation: false })),
-    comparison: [] as never[],
+    interviews: interviews.map(({ evaluation, ...i }) => ({ ...i, hasEvaluation: !!evaluation })),
+    comparison,
   };
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applicantSchema, fieldErrors } from "./applicant";
+import { evaluationFieldErrors, evaluationSchema } from "./evaluation";
 import { interviewSchema } from "./interview";
 
 describe("applicantSchema", () => {
@@ -51,5 +52,51 @@ describe("interviewSchema", () => {
   });
   it("accepts a real leap day", () => {
     expect(interviewSchema.safeParse({ ...ok, interviewDate: "2024-02-29" }).success).toBe(true);
+  });
+});
+
+describe("evaluationSchema", () => {
+  const ok = {
+    scores: { communication: 4, skills: 3, problemSolving: 5, motivation: 2 },
+    comments: { communication: "a", skills: "b", problemSolving: "c", motivation: "d" },
+    strengths: "one\ntwo",
+    concerns: "",
+    recommendation: "hold",
+    summary: "short",
+  };
+  const errorsOf = (input: unknown) => {
+    const r = evaluationSchema.safeParse(input);
+    return r.success ? null : evaluationFieldErrors(r.error);
+  };
+
+  it("accepts a full sheet and defaults evidence and check results", () => {
+    const r = evaluationSchema.parse(ok);
+    expect(r.evidence.skills).toEqual([]);
+    expect(r.checkResults).toEqual([]);
+  });
+  it("reports missing and out-of-range values per field", () => {
+    const errors = errorsOf({
+      ...ok,
+      scores: { ...ok.scores, communication: null, skills: 6 },
+      comments: { ...ok.comments, motivation: "  " },
+      recommendation: "",
+      summary: "",
+    });
+    expect(Object.keys(errors ?? {}).sort()).toEqual([
+      "comments.motivation",
+      "recommendation",
+      "scores.communication",
+      "scores.skills",
+      "summary",
+    ]);
+  });
+  it("limits comment 80, summary 120 and 5 lines", () => {
+    expect(errorsOf({ ...ok, summary: "a".repeat(121) })).toHaveProperty("summary");
+    expect(errorsOf({ ...ok, summary: "a".repeat(120) })).toBeNull();
+    expect(
+      errorsOf({ ...ok, comments: { ...ok.comments, skills: "a".repeat(81) } }),
+    ).toHaveProperty("comments.skills");
+    expect(errorsOf({ ...ok, strengths: "1\n2\n3\n4\n5\n6" })).toHaveProperty("strengths");
+    expect(errorsOf({ ...ok, concerns: "1\n2\n3\n4\n5" })).toBeNull();
   });
 });

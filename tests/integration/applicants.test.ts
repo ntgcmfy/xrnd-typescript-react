@@ -20,6 +20,7 @@ const json = (body: unknown) =>
     body: JSON.stringify(body),
   });
 const ctx = (id: string | number) => ({ params: Promise.resolve({ id: String(id) }) }) as never;
+const listReq = (qs = "") => new Request(`http://localhost/api/applicants${qs}`);
 const as = (user: typeof userA | null) => vi.mocked(getCurrentUser).mockResolvedValue(user);
 
 describe("applicants and interviews API", () => {
@@ -35,7 +36,7 @@ describe("applicants and interviews API", () => {
 
   it("returns 401 when logged out", async () => {
     as(null);
-    expect((await getApplicants()).status).toBe(401);
+    expect((await getApplicants(listReq())).status).toBe(401);
     expect((await postApplicant(json({}))).status).toBe(401);
     expect((await getApplicant(new Request("http://x"), ctx(1))).status).toBe(401);
     expect((await postInterview(json({}), ctx(1))).status).toBe(401);
@@ -49,12 +50,12 @@ describe("applicants and interviews API", () => {
     expect(created).toMatchObject({ name: "First", position: "Dev", status: "inProgress" });
     await postApplicant(json({ name: "Second", position: "QA", status: "offer" }));
 
-    const list = await (await getApplicants()).json();
+    const list = await (await getApplicants(listReq())).json();
     expect(list.items.map((i: { name: string }) => i.name)).toEqual(["Second", "First"]);
     expect(list.total).toBe(2);
 
     as(userB);
-    expect((await (await getApplicants()).json()).items).toEqual([]);
+    expect((await (await getApplicants(listReq())).json()).items).toEqual([]);
     expect((await getApplicant(new Request("http://x"), ctx(created.id))).status).toBe(404);
   });
 

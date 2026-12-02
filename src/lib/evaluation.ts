@@ -38,3 +38,30 @@ export type DraftResult = {
 };
 
 export type DraftLanguage = "ja" | "en";
+
+// Which scores in one row of the comparison table are the highest / lowest.
+// Nothing is marked when all scores are equal.
+export function markExtremes(scores: number[]): ("high" | "low" | null)[] {
+  const max = Math.max(...scores);
+  const min = Math.min(...scores);
+  if (scores.length === 0 || max === min) return scores.map(() => null);
+  return scores.map((s) => (s === max ? "high" : s === min ? "low" : null));
+}
+
+export const RECOMMENDATION_LABELS: Record<Recommendation, string> = {
+  advance: "Advance",
+  hold: "Hold",
+  reject: "Reject",
+};
+
+// The saved sheet as the screen uses it (same shape the form fills in)
+export type SavedSheet = {
+  scores: Record<Criterion, number>;
+  comments: Record<Criterion, string>;
+  strengths: string;
+  concerns: string;
+  recommendation: Recommendation;
+  summary: string;
+  evidence: Record<Criterion, string[]>;
+  checkResults: CheckResult[];
+};

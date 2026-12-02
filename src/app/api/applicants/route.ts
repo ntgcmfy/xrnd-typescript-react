@@ -1,15 +1,21 @@
-import { createApplicant, listApplicants } from "@/lib/applicants";
+import { createApplicant, listApplicants, parseStatusFilter } from "@/lib/applicants";
+import { parsePage } from "@/lib/paging";
 import { getCurrentUser } from "@/lib/session";
 import { applicantSchema, fieldErrors } from "@/lib/validation/applicant";
 
 const UNAUTHORIZED = { error: "Please log in." };
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return Response.json(UNAUTHORIZED, { status: 401 });
-  const items = await listApplicants(user.id);
-  // Search and paging come in Task 5; for now everything is on page 1.
-  return Response.json({ items, page: 1, totalPages: 1, total: items.length });
+  const params = new URL(request.url).searchParams;
+  const { items, page, totalPages, total } = await listApplicants(
+    user.id,
+    params.get("q") ?? "",
+    parsePage(params.get("page")),
+    parseStatusFilter(params.get("status")),
+  );
+  return Response.json({ items, page, totalPages, total });
 }
 
 export async function POST(request: Request) {

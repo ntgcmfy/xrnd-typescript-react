@@ -8,9 +8,11 @@ import { ErrorText } from "@/components/ui/error-text";
 // onConfirm が失敗したら（例外を投げたら）、確認を出したままエラーを出す
 export function ConfirmDelete({
   message,
+  label = "Delete",
   onConfirm,
 }: {
   message: string;
+  label?: string;
   onConfirm: () => Promise<void>;
 }) {
   const [asking, setAsking] = useState(false);
@@ -20,7 +22,7 @@ export function ConfirmDelete({
   if (!asking) {
     return (
       <Button variant="danger" onClick={() => setAsking(true)}>
-        Delete
+        {label}
       </Button>
     );
   }
