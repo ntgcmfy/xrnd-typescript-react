@@ -131,7 +131,12 @@ describe("evaluation API", () => {
 
     it("returns 502 when the answer breaks a rule, and 200 for a valid answer", async () => {
       const valid = {
-        criteria: [1, 2, 3, 4].map(() => ({ score: 3, comment: "ok", evidence: [] })),
+        criteria: {
+          communication: { score: 3, comment: "ok", evidence: [] },
+          skills: { score: 3, comment: "ok", evidence: [] },
+          problemSolving: { score: 3, comment: "ok", evidence: [] },
+          motivation: { score: 3, comment: "ok", evidence: [] },
+        },
         strengths: [],
         concerns: [],
         recommendation: "hold",
