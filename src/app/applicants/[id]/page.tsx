@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ComparisonTable } from "@/components/evaluation/comparison-table";
 import { StatusBadge } from "@/components/applicants/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -14,7 +15,7 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
   const id = parseId((await params).id);
   const result = id === null ? null : await getApplicantWithInterviews(user.id, id);
   if (!result) notFound();
-  const { applicant, interviews } = result;
+  const { applicant, interviews, comparison } = result;
 
   return (
     <>
@@ -58,6 +59,11 @@ export default async function ApplicantDetailPage({ params }: PageProps<"/applic
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="mb-4 text-xl font-bold text-ink lg:text-2xl">Comparison</h2>
+        <ComparisonTable items={comparison} />
       </section>
     </>
   );

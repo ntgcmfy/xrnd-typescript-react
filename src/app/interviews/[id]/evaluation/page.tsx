@@ -3,7 +3,9 @@ import { EvaluationSheet } from "@/components/evaluation/evaluation-sheet";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import type { Recommendation, SavedSheet } from "@/lib/evaluation";
 import { getInterview, parseId } from "@/lib/applicants";
+import { getEvaluation } from "@/lib/evaluations";
 import { formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
@@ -13,6 +15,29 @@ export default async function EvaluationPage({ params }: PageProps<"/interviews/
   const result = id === null ? null : await getInterview(user.id, id);
   if (!result) notFound();
   const { interview, applicant } = result;
+  const saved = await getEvaluation(interview.id);
+  const initial = saved
+    ? {
+        scores: {
+          communication: saved.communicationScore,
+          skills: saved.skillsScore,
+          problemSolving: saved.problemSolvingScore,
+          motivation: saved.motivationScore,
+        },
+        comments: {
+          communication: saved.communicationComment,
+          skills: saved.skillsComment,
+          problemSolving: saved.problemSolvingComment,
+          motivation: saved.motivationComment,
+        },
+        strengths: saved.strengths ?? "",
+        concerns: saved.concerns ?? "",
+        recommendation: saved.recommendation as Recommendation,
+        summary: saved.summary,
+        evidence: saved.evidence as SavedSheet["evidence"],
+        checkResults: saved.checkResults as SavedSheet["checkResults"],
+      }
+    : null;
 
   return (
     <>
@@ -28,7 +53,7 @@ export default async function EvaluationPage({ params }: PageProps<"/interviews/
           <LinkButton href={`/applicants/${applicant.id}`}>Back to applicant</LinkButton>
         </div>
       </Card>
-      <EvaluationSheet interviewId={interview.id} notes={interview.notes} />
+      <EvaluationSheet interviewId={interview.id} notes={interview.notes} initial={initial} />
     </>
   );
 }
