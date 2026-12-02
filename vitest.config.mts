@@ -32,6 +32,7 @@ export default defineConfig({
           // テスト用ブランチのデータを共有するので、ファイルを1つずつ順に実行する
           fileParallelism: false,
           testTimeout: 30_000,
+          hookTimeout: 30_000,
         },
       },
     ],

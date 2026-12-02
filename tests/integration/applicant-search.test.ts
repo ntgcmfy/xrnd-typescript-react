@@ -16,11 +16,13 @@ const list = async (qs: string) =>
 describe("applicant search and paging", () => {
   beforeAll(async () => {
     for (const u of [userA, userB]) await prisma.user.create({ data: { ...u } });
-    for (let i = 1; i <= 45; i++) {
-      await prisma.applicant.create({
-        data: { userId: userA.id, name: `Person ${String(i).padStart(2, "0")}`, position: "Dev" },
-      });
-    }
+    await prisma.applicant.createMany({
+      data: Array.from({ length: 45 }, (_, i) => ({
+        userId: userA.id,
+        name: `Person ${String(i + 1).padStart(2, "0")}`,
+        position: "Dev",
+      })),
+    });
     await prisma.applicant.create({
       data: { userId: userA.id, name: "Yamada Taro", position: "QA" },
     });
